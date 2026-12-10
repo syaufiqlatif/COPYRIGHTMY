@@ -1,0 +1,20 @@
+# CopyrightMY
+Malaysian Copyright Duration Calculator | Version 3.0
+
+Concept and legal framework: Dr. Mohd Syaufiq Abdul Latif.
+Independent educational and research project; not legal advice and not an official service or endorsement of any organisation.
+
+## Use the calculator
+Open the deployed website in a normal browser with JavaScript enabled. Choose one of 14 categories, enter the requested dates or years, choose an assessment date, and press Calculate. The result shows an estimated term, provision, formula, explanation and cautions. BM/EN changes the language; the theme button toggles light/dark. Use Copy, Export TXT, or Print / PDF. The app runs locally without external scripts, server storage, or API keys.
+
+## Publish on GitHub Pages
+1. Sign in at https://github.com/new and create a **public** repository named `copyrightmy` (add README to initialise the main branch if desired).
+2. Extract the ZIP. At the repository root, choose Add file > Upload files. Upload `index.html`, `engine.js`, `app.js`, `README.md`, `LEGAL-METHODOLOGY.md`, `TEST-RESULTS.txt` and `.nojekyll` (optional). Commit changes to `main`. Do not upload the ZIP itself or an enclosing folder. The tests folder is optional.
+3. Open Settings > Pages. Under Build and deployment choose Deploy from a branch, then `main`, `/ (root)`, Save.
+4. GitHub will display the URL when deployment succeeds. Open that exact URL in Safari/Chrome and test a film first published in 2000; expected last day 31 December 2050. Verify the URL before sharing it.
+5. To grant ChatGPT repository access, use https://github.com/apps/chatgpt-codex-connector/installations/select_target and select the account and `copyrightmy` repository. The repository must exist first.
+
+GitHub docs: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site and https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+
+## Maintain the application
+`engine.js` contains pure calculation logic and bilingual messages. `app.js` handles form fields, translations, results, exports and theme. `index.html` contains the layout and CSS. Update the legal source and methodology when Act 332 changes. Run `node tests/engine.test.js` before publishing. Browser checks use Python Playwright + Chromium; change the executable path in `tests/browser_test.py` if needed. It embeds the same source scripts in a browser test document; no public host is tested. Test on physical iOS Safari and Android Chrome before public release. Review the exact legal boundaries and historical rules with a legal expert.
