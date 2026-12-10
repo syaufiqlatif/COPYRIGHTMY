@@ -1,0 +1,44 @@
+PASS literary
+PASS music
+PASS art
+PASS photo
+PASS joint
+PASS joint section
+PASS alive
+PASS unknown death
+PASS posthumous
+PASS joint posthumous
+PASS unpublished deceased
+PASS anonymous latest
+PASS identity revealed
+PASS anonymous unpublished
+PASS edition
+PASS sound
+PASS broadcast
+PASS film
+PASS gov
+PASS rem
+PASS sound unpublished
+PASS rem unpublished
+PASS film unpublished
+PASS gov unpublished
+PASS performance
+PASS performance alternative
+PASS calendar boundary last day
+PASS calendar boundary next day
+PASS anniversary boundary
+PASS leap day
+PASS future year
+PASS noninteger
+PASS missing year
+PASS future death
+PASS posthumous chronology
+PASS anonymous chronology
+PASS fixation chronology
+PASS performance chronology
+PASS invalid calendar date
+39 engine tests passed
+PASS Chromium 390x844: 14 categories, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors
+PASS Chromium 768x1024: 14 categories, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors
+PASS Chromium 1440x900: 14 categories, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors
+Browser environment: desktop Chromium with simulated mobile/tablet/desktop viewport sizes. The test loads the real HTML and embeds the two source scripts in the test document. File and intercepted HTTPS navigation were blocked by the environment administrator; actual hosted navigation is unverified. Copy feedback/fallback tested; OS clipboard integration not verified. Print handler invoked; physical print/PDF output not verified. Physical iPhone Safari, Android and WebKit not tested. Tests verify implementation, not independent legal interpretation.
