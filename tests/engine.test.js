@@ -36,6 +36,7 @@ test('photograph with joint authors',()=>{const r=c('art',{...authors,artType:'p
 test('other artistic subtype',()=>assert.equal(c('art',{alive:'dead',death:'2000-06-01',pub:'before',artType:'graphic'}).section,'17(1)'));
 test('legacy photo API maps to artistic work',()=>assert.equal(c('photo',{alive:'dead',death:'2000-06-01',pub:'before'}).artType,'photo'));
 test('invalid artistic subtype',()=>assert.throws(()=>c('art',{alive:'alive',artType:'invalid'})));
+for(const k of ['literary','music','art'])test(k+' posthumous publication via normal category',()=>{const r=c(k,{alive:'dead',death:'2000-01-01',pub:'after',published:'2010'});assert.equal(r.section,'17(2)');assert.equal(r.start,'2011-01-01');assert.equal(r.end,'2060-12-31');});
 console.log(`${n} engine tests passed`);
 
 
