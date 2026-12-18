@@ -115,3 +115,5 @@ PASS joint country estimate uses last author
 UI update v4.7.1: origin radio-card buttons and explanations, one country combobox with prefix suggestions and keyboard support. Browser test script updated. Local Chromium executable unavailable; live browser v4.7 smoke test confirmed one-tap selection, keyboard selection, both examples, and bilingual controls. First-letter matching refined to use the active display language in v4.7.1. No physical iPhone Safari testing.
 
 UI v4.8: simplified optional details (known foreign expiry only); nested legal-only subsection preserves the independent Act qualification choice. No calculation engine or country-data changes. Live browser smoke test planned after deployment.
+
+UI v4.9: certificate-style printable copyright status report, colour-coded conditional/protected/expired/undetermined outcomes, dedicated expiry and assessment date, report notes and disclaimer, A4 print styles. The existing engine is unchanged. Browser tests extended for report states and print media; local Chromium remains unavailable, live smoke test planned.
