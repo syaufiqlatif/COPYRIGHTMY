@@ -1,11 +1,11 @@
 # CopyrightMY
-Malaysian Copyright Duration Calculator | Version 4.2
+Malaysian Copyright Duration Calculator | Version 4.3
 
 Concept and legal framework: Dr. Mohd Syaufiq Abdul Latif.
 Independent educational and research project; not legal advice and not an official service or endorsement of any organisation.
 
 ## Use the calculator
-Open the deployed website in a normal browser with JavaScript enabled. Choose one of 11 work/right or special-case choices, enter the requested dates or years, leave the status-check date at today or change it to another date, and press Calculate. For literary, musical or artistic works (including photographs), select Yes if there are joint authors and enter the details for each (up to 10). The last surviving author determines the term. Joint authorship is a Yes/No choice rather than a standalone work category. Posthumous publication is covered by the publication question under literary, musical or artistic works; select First published after death to calculate under s 17(2). Choose Artistic work > Photograph for photographs; artistic subtypes are grouped under artistic works. The calculator counts the 50-year period from 1 January of the next year, with an explanation of the Berne Convention approach for section 17(1). The result shows an estimated term, provision, formula, explanation and cautions. BM/EN changes the language; the theme button toggles light/dark. Use Copy, Export TXT, or Print / PDF. The app runs locally without external scripts, server storage, or API keys.
+Open the deployed website in a normal browser with JavaScript enabled. First choose By category of work (seven work categories) or By category of right / special case (four choices: government/qualifying bodies, anonymous/pseudonymous publication, performers’ rights, equitable remuneration), then select the specific category, enter the requested dates or years, leave the status-check date at today or change it to another date, and press Calculate. For literary, musical or artistic works (including photographs), select Yes if there are joint authors and enter the details for each (up to 10). The last surviving author determines the term. Joint authorship is a Yes/No choice rather than a standalone work category. Posthumous publication is covered by the publication question under literary, musical or artistic works; select First published after death to calculate under s 17(2). Choose Artistic work > Photograph for photographs; artistic subtypes are grouped under artistic works. The calculator counts the 50-year period from 1 January of the next year, with an explanation of the Berne Convention approach for section 17(1). The result shows an estimated term, provision, formula, explanation and cautions. BM/EN changes the language; the theme button toggles light/dark. Use Copy, Export TXT, or Print / PDF. The app runs locally without external scripts, server storage, or API keys.
 
 ## Publish on GitHub Pages
 1. Sign in at https://github.com/new and create a **public** repository named `copyrightmy` (add README to initialise the main branch if desired).
@@ -18,4 +18,5 @@ GitHub docs: https://docs.github.com/en/pages/getting-started-with-github-pages/
 
 ## Maintain the application
 `engine.js` contains pure calculation logic and bilingual messages. `app.js` handles form fields, translations, results, exports and theme. `index.html` contains the layout and CSS. Update the legal source and methodology when Act 332 changes. Run `node tests/engine.test.js` before publishing. Browser checks use Python Playwright + Chromium; change the executable path in `tests/browser_test.py` if needed. It embeds the same source scripts in a browser test document; no public host is tested. Physical iOS Safari and Android Chrome remain untested. Review the exact legal boundaries and historical rules with a legal expert.
+
 
