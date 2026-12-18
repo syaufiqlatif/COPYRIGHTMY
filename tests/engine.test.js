@@ -7,6 +7,12 @@ test('posthumous',()=>assert.equal(c('post',{death:'1980-06-01',pub:'after',publ
 test('joint posthumous',()=>assert.equal(c('joint',{alive:'dead',death:'1980-06-01',pub:'after',published:'1990'}).section,'17(2) + 17(4)'));
 test('unpublished deceased',()=>assert.equal(c('art',{alive:'dead',death:'1980-06-01',pub:'no'}).status,'pending'));
 test('anonymous latest',()=>assert.equal(c('anon',{identity:'unknown',pub:'yes',made:'1990',published:'1995',available:'1996'}).end,'2046-12-31'));
+test('anonymous first publication only, creation unknown',()=>{const r=c('anon',{identity:'unknown',pub:'yes',published:'2000',made:'',available:''});assert.equal(r.end,'2050-12-31');assert(r.warnings.some(w=>w[0].includes('Creation year not entered')));});
+test('anonymous later public availability when creation unknown',()=>assert.equal(c('anon',{identity:'unknown',pub:'yes',published:'2000',available:'2002'}).end,'2052-12-31'));
+test('anonymous earlier publication error describes both years',()=>assert.throws(()=>c('anon',{identity:'unknown',pub:'yes',made:'2000',published:'1990'}),err=>err.message.includes('2000')&&err.message.includes('1990')&&err.message.includes('leave the creation year blank')));
+test('anonymous public availability before creation error',()=>assert.throws(()=>c('anon',{identity:'unknown',pub:'yes',made:'2000',published:'2001',available:'1990'}),err=>err.message.includes('2000')&&err.message.includes('1990')&&err.message.includes('before it exists')));
+test('anonymous same creation and publication year',()=>assert.equal(c('anon',{identity:'unknown',pub:'yes',made:'2000',published:'2000'}).end,'2050-12-31'));
+test('anonymous missing publication rejected even if creation known',()=>assert.throws(()=>c('anon',{identity:'unknown',pub:'yes',made:'2000',published:''})));
 test('identity revealed',()=>assert.equal(c('anon',{identity:'known',alive:'dead',death:'1980-06-01'}).end,'2030-12-31'));
 test('anonymous unpublished',()=>assert.equal(c('anon',{identity:'unknown',pub:'no'}).status,'pending'));
 for(const k of ['edition','sound','broadcast','film','gov','rem'])test(k,()=>assert.equal(c(k,{pub:'yes',trigger:'2000'}).end,'2050-12-31'));
