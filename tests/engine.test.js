@@ -31,5 +31,11 @@ test('joint posthumous rejects earlier publication',()=>assert.throws(()=>c('art
 test('joint anonymous identity revealed',()=>assert.equal(c('anon',{...authors,identity:'known'}).section,'17(3) proviso / 17(1) + 17(4)'));
 test('life calendar next day',()=>assert.equal(c('literary',{alive:'dead',death:'1976-06-01',pub:'before'},'2027-01-01').status,'expired'));
 test('life calendar start',()=>assert.equal(c('literary',{alive:'dead',death:'2000-06-01',pub:'before'}).start,'2001-01-01'));
+test('photograph subtype uses section 17(1)',()=>{const r=c('art',{alive:'dead',death:'2000-06-01',pub:'before',artType:'photo'});assert.equal(r.k,'art');assert.equal(r.artType,'photo');assert.equal(r.section,'17(1)');assert.equal(r.end,'2050-12-31');assert(r.warnings.some(w=>w[0].includes('person who arranged')));});
+test('photograph with joint authors',()=>{const r=c('art',{...authors,artType:'photo'});assert.equal(r.section,'17(1) + 17(4)');assert.equal(r.end,'2040-12-31');});
+test('other artistic subtype',()=>assert.equal(c('art',{alive:'dead',death:'2000-06-01',pub:'before',artType:'graphic'}).section,'17(1)'));
+test('legacy photo API maps to artistic work',()=>assert.equal(c('photo',{alive:'dead',death:'2000-06-01',pub:'before'}).artType,'photo'));
+test('invalid artistic subtype',()=>assert.throws(()=>c('art',{alive:'alive',artType:'invalid'})));
 console.log(`${n} engine tests passed`);
+
 
