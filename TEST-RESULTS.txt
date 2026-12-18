@@ -10,6 +10,12 @@ PASS posthumous
 PASS joint posthumous
 PASS unpublished deceased
 PASS anonymous latest
+PASS anonymous first publication only, creation unknown
+PASS anonymous later public availability when creation unknown
+PASS anonymous earlier publication error describes both years
+PASS anonymous public availability before creation error
+PASS anonymous same creation and publication year
+PASS anonymous missing publication rejected even if creation known
 PASS identity revealed
 PASS anonymous unpublished
 PASS edition
@@ -110,10 +116,6 @@ PASS no foreign auto for sound recording
 PASS no auto for independent Act basis
 PASS secondary source expressly provisional
 PASS joint country estimate uses last author
-112 engine tests passed
+118 engine tests passed
 
-UI update v4.7.1: origin radio-card buttons and explanations, one country combobox with prefix suggestions and keyboard support. Browser test script updated. Local Chromium executable unavailable; live browser v4.7 smoke test confirmed one-tap selection, keyboard selection, both examples, and bilingual controls. First-letter matching refined to use the active display language in v4.7.1. No physical iPhone Safari testing.
-
-UI v4.8: simplified optional details (known foreign expiry only); nested legal-only subsection preserves the independent Act qualification choice. No calculation engine or country-data changes. Live browser smoke test planned after deployment.
-
-UI v4.9: certificate-style printable copyright status report, colour-coded conditional/protected/expired/undetermined outcomes, dedicated expiry and assessment date, report notes and disclaimer, A4 print styles. The existing engine is unchanged. Browser tests extended for report states and print media; local Chromium remains unavailable, live smoke test planned.
+UI v5.0: plain-language anonymous-work questions, optional creation and public availability, live date error, anonymous-specific example. Updated browser test; physical iPhone Safari and full local Chromium tests remain unverified. Live smoke test follows deployment.
