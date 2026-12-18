@@ -59,4 +59,4 @@ PASS art posthumous publication via normal category
 58 engine tests passed
 
 JavaScript syntax and Python browser-test syntax: PASS.
-Browser regression cases include photographs under artistic works, removal of redundant Photograph, Joint authorship and Posthumous work options, and calculation under section 17(2) using the main work category. Local Chromium unavailable in this session; full viewport tests not run locally. Physical iPhone and Android not retested.
+Browser regression cases now cover the two selection modes, seven work choices, four rights/special-case choices, translation, mode change, reset/example and prior features. Local Chromium unavailable, so full responsive browser checks were not run locally. Physical mobile devices not retested.
