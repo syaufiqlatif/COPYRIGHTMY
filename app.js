@@ -22,6 +22,10 @@ function render(v={}){const k=$('kind').value, f=$('fields');f.replaceChildren()
   const statuses=[];for(let i=1;i<=n;i++){const status=authorStatus(i,multi);statuses.push(status);if(status==='dead')death(i,multi);}
   return statuses.includes('alive')?'alive':statuses.includes('unknown')?'unknown':'dead';
  }
+ if(k==='art'){
+  const type=field('artType','Type of artistic work','Jenis karya seni',Object.entries(E.artTypes).map(([key,label])=>[key,...label]));
+  if(type==='photo'){const note=document.createElement('p');note.className='hint';note.textContent=T('A photograph is an artistic work (sections 3 and 7(1)(c)). For the author’s details below, use the person who arranged for the photograph to be taken.','Fotograf ialah karya seni (seksyen 3 dan 7(1)(c)). Untuk butiran pengarang di bawah, gunakan orang yang mengurus pengambilan fotograf.');f.append(note);}
+ }
  if(E.known.includes(k)||k==='post'){
   const state=authors();if(state==='dead'){
    let p=field('pub',k==='joint'||f.querySelector('#joint-yes:checked')?'Was the work first published before or after the last author died?':'Was the work first published before or after the author died?',k==='joint'||f.querySelector('#joint-yes:checked')?'Adakah karya pertama kali diterbitkan sebelum atau selepas pengarang terakhir meninggal dunia?':'Adakah karya pertama kali diterbitkan sebelum atau selepas pengarang meninggal dunia?',k==='post'?[['after','First published after death','Pertama kali diterbitkan selepas kematian'],['no','Still unpublished','Belum diterbitkan'],['unknown','Unknown','Tidak diketahui']]:[['before','Published before death','Diterbitkan sebelum kematian'],['after','First published after death','Pertama kali diterbitkan selepas kematian'],['no','Still unpublished','Belum diterbitkan'],['unknown','Unknown','Tidak diketahui']]);if(p==='after')yr('published','First publication year','Tahun penerbitan pertama');
@@ -40,6 +44,8 @@ function show(r){
  $('facts').replaceChildren();
  const add=(label,value)=>{if(value==null||value==='')return;let dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;$('facts').append(dt,dd)};
  add(T('Category','Kategori'),E.names[r.k][lang]);
+ if(r.artType&&r.artType!=='general')add(T('Type of artistic work','Jenis karya seni'),E.artTypes[r.artType][lang]);
+ if(r.artType==='photo')add(T('Classification / authorship','Pengelasan / kepengarangan'),T('Sections 3 and 7(1)(c)','Seksyen 3 dan 7(1)(c)'));
  if(r.joint)add(T('Joint authorship','Pengarang bersama'),r.authorCount?T(r.authorCount+' authors',r.authorCount+' pengarang'):T('Yes','Ya'));
  add(T('Legal provision','Peruntukan undang-undang'),T('Section ','Seksyen ')+r.section);
  add(T('Status checked on','Status disemak pada'),fmt(r.asof));
@@ -55,9 +61,10 @@ function show(r){
  $('notice').textContent='';
 }
 function submit(e){e?.preventDefault();clear();try{show(E.calculate($('kind').value,values(),$('asof').value))}catch(e){try{$('error').textContent=JSON.parse(e.message)[lang]}catch{$('error').textContent=T('Check your entries.','Semak maklumat anda.')}}}
-function translate(){document.documentElement.lang=lang?'ms':'en';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=dictionary[e.dataset.t][lang]);for(const o of $('kind').options)o.textContent=E.names[o.value][lang];$('lang').textContent=lang?'EN':'BM';render(values());if(last)show(last)}
+function translate(){document.documentElement.lang=lang?'ms':'en';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=dictionary[e.dataset.t][lang]);for(const o of $('kind').options)o.textContent=E.names[o.value][lang];for(const g of $('kind').querySelectorAll('optgroup'))g.label=T(g.dataset.en,g.dataset.bm);$('lang').textContent=lang?'EN':'BM';render(values());if(last)show(last)}
 $('kind').addEventListener('change',()=>{render();clear()});$('asof').addEventListener('input',clear);$('form').addEventListener('submit',submit);$('form').addEventListener('reset',()=>setTimeout(()=>{$('asof').value=today();render();clear()},0));$('example').onclick=()=>{$('kind').value='film';$('asof').value=today();render({pub:'yes',trigger:'2000'});submit()};$('lang').onclick=()=>{lang=1-lang;translate()};$('theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';$('theme').setAttribute('aria-pressed',String(d.dataset.theme==='dark'))};
 const report=()=>['CopyrightMY — Dr. Mohd Syaufiq Abdul Latif',E.names[last.k][lang],statuses[last.status][lang],$('expiry').textContent,Array.from($('facts').children).map(e=>e.textContent).join('\n'),$('reason').textContent,$('warning').textContent,dictionary.disclaimer[lang],'https://www.myipo.gov.my/copyright-act/'].filter(Boolean).join('\n\n');
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('notice').textContent=T('Copied.','Disalin.')}catch{const a=document.createElement('textarea');a.value=report();document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(ok){a.remove();$('notice').textContent=T('Copied.','Disalin.')}else{$('notice').textContent=T('Select and copy the text below.','Pilih dan salin teks di bawah.');a.remove();$('notice').append(a)}}};$('export').onclick=()=>{const u=URL.createObjectURL(new Blob([report()],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='CopyrightMY-assessment.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};$('print').onclick=()=>window.print();$('asof').value=today();render();
 })();
+
 
