@@ -48,7 +48,12 @@ PASS joint posthumous rejects earlier publication
 PASS joint anonymous identity revealed
 PASS life calendar next day
 PASS life calendar start
-50 engine tests passed
+PASS photograph subtype uses section 17(1)
+PASS photograph with joint authors
+PASS other artistic subtype
+PASS legacy photo API maps to artistic work
+PASS invalid artistic subtype
+55 engine tests passed
 
-JavaScript syntax checks: PASS (engine.js and app.js).
-Updated browser test covers all categories, joint authorship, date labels, bilingual results, export, print, copy and responsive widths. Local browser test could not start: Chromium binary is missing in this environment. Physical iOS Safari and Android not tested.
+JavaScript syntax and Python browser-test syntax: PASS.
+New browser regression cases cover the artistic subtype, removal of standalone Photograph and Joint authorship, language switch and 12 choices. Local Chromium executable unavailable; full viewport tests not run locally. Physical iPhone and Android not tested.
