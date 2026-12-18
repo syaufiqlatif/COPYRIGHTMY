@@ -37,6 +37,15 @@ test('other artistic subtype',()=>assert.equal(c('art',{alive:'dead',death:'2000
 test('legacy photo API maps to artistic work',()=>assert.equal(c('photo',{alive:'dead',death:'2000-06-01',pub:'before'}).artType,'photo'));
 test('invalid artistic subtype',()=>assert.throws(()=>c('art',{alive:'alive',artType:'invalid'})));
 for(const k of ['literary','music','art'])test(k+' posthumous publication via normal category',()=>{const r=c(k,{alive:'dead',death:'2000-01-01',pub:'after',published:'2010'});assert.equal(r.section,'17(2)');assert.equal(r.start,'2011-01-01');assert.equal(r.end,'2060-12-31');});
+test('joint shortcut last known death',()=>{const r=c('literary',{joint:'yes',authorCount:'3',authorMode:'last',lastAlive:'dead',lastDeath:'2000-05-01',pub:'before'});assert.equal(r.end,'2050-12-31');assert.equal(r.section,'17(1) + 17(4)');assert.equal(r.authorMode,'last');});
+test('joint shortcut unknown count',()=>{const r=c('music',{joint:'yes',authorCount:'',authorMode:'last',lastAlive:'dead',lastDeath:'2000-05-01',pub:'before'});assert.equal(r.end,'2050-12-31');assert.equal(r.authorCount,null);});
+test('joint shortcut still alive',()=>assert.equal(c('art',{joint:'yes',authorCount:'15',authorMode:'last',lastAlive:'alive'}).status,'alive'));
+test('joint shortcut unknown status',()=>assert.equal(c('art',{joint:'yes',authorCount:'',authorMode:'last',lastAlive:'unknown'}).status,'pending'));
+test('joint shortcut missing death',()=>assert.throws(()=>c('literary',{joint:'yes',authorCount:'2',authorMode:'last',lastAlive:'dead',lastDeath:''})));
+test('joint shortcut posthumous',()=>assert.equal(c('literary',{joint:'yes',authorCount:'',authorMode:'last',lastAlive:'dead',lastDeath:'2000-01-01',pub:'after',published:'2010'}).end,'2060-12-31'));
+test('joint all 12 authors',()=>{const v={joint:'yes',authorCount:'12',pub:'before'};for(let i=1;i<=12;i++){v['alive'+(i===1?'':i)]='dead';v['death'+(i===1?'':i)]=(1980+i)+'-01-01';}assert.equal(c('literary',v).end,'2042-12-31');});
+test('joint invalid count',()=>assert.throws(()=>c('literary',{...authors,authorCount:'101'})));
 console.log(`${n} engine tests passed`);
+
 
 
