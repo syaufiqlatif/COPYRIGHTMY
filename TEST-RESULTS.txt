@@ -26,8 +26,8 @@ PASS performance
 PASS performance alternative
 PASS calendar boundary last day
 PASS calendar boundary next day
-PASS anniversary boundary
-PASS leap day
+PASS final-year legal review
+PASS leap day calendar count
 PASS future year
 PASS noninteger
 PASS missing year
@@ -37,8 +37,18 @@ PASS anonymous chronology
 PASS fixation chronology
 PASS performance chronology
 PASS invalid calendar date
-39 engine tests passed
-PASS Chromium 390x844: 14 categories, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors
-PASS Chromium 768x1024: 14 categories, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors
-PASS Chromium 1440x900: 14 categories, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors
-Browser environment: desktop Chromium with simulated mobile/tablet/desktop viewport sizes. The test loads the real HTML and embeds the two source scripts in the test document. File and intercepted HTTPS navigation were blocked by the environment administrator; actual hosted navigation is unverified. Copy feedback/fallback tested; OS clipboard integration not verified. Print handler invoked; physical print/PDF output not verified. Physical iPhone Safari, Android and WebKit not tested. Tests verify implementation, not independent legal interpretation.
+PASS joint yes takes latest death
+PASS joint yes reverse death order
+PASS joint third author
+PASS joint any alive
+PASS joint unknown status
+PASS joint missing death invalid
+PASS joint posthumous uses latest death
+PASS joint posthumous rejects earlier publication
+PASS joint anonymous identity revealed
+PASS life calendar next day
+PASS life calendar start
+50 engine tests passed
+
+JavaScript syntax checks: PASS (engine.js and app.js).
+Updated browser test covers all categories, joint authorship, date labels, bilingual results, export, print, copy and responsive widths. Local browser test could not start: Chromium binary is missing in this environment. Physical iOS Safari and Android not tested.
