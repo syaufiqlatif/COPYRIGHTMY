@@ -6,7 +6,7 @@ with sync_playwright() as p:
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=4.8"></script><script src="engine.js?v=4.8"></script><script src="app.js?v=4.8"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
+  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=4.9"></script><script src="engine.js?v=4.9"></script><script src="app.js?v=4.9"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
   assert page.locator('#scope-work').is_checked()
   assert page.locator('#kind option').count()==7
   assert not page.locator('#kind option[value=gov]').count()
@@ -88,6 +88,16 @@ with sync_playwright() as p:
   page.click('#malaysian-example')
   assert page.locator('#origin-my').is_checked()
   assert '31 December 2050' in page.locator('#expiry').inner_text()
+  assert 'Copyright status report' in page.locator('#report-title').inner_text()
+  assert page.locator('#status-panel').get_attribute('data-tone')=='positive'
+  assert 'Status checked on' in page.locator('#report-asof').inner_text()
+  assert 'Not an official certificate' in page.locator('.report-disclaimer').inner_text()
+  page.emulate_media(media='print')
+  assert page.locator('#report-card').is_visible()
+  assert not page.locator('.formpanel').is_visible()
+  assert not page.locator('#print').is_visible()
+  assert page.locator('.report-disclaimer').is_visible()
+  page.emulate_media(media='screen')
   page.click('#foreign-example')
   assert page.locator('#origin-foreign').is_checked()
   assert page.locator('#country').input_value()=='GB'
@@ -100,6 +110,7 @@ with sync_playwright() as p:
   assert 'Life + 70 years' in page.locator('.country-term').inner_text()
   assert '31 December 2050' in page.locator('#expiry').inner_text()
   assert '31 December 2070' in page.locator('#facts').inner_text()
+  assert page.locator('#status-panel').get_attribute('data-tone')=='limited'
   assert '5(1)–(2)' in page.locator('#facts').inner_text()
   page.locator('#foreign-advanced > summary').click()
   assert page.locator('#foreignEnd').is_visible()
@@ -149,6 +160,8 @@ with sync_playwright() as p:
   assert not page.locator('#country').count()
   page.check('#origin-my')
   assert not page.locator('#country').count()
+  page.click('#malaysian-example');page.fill('#death','1900-01-01');page.locator('button[type=submit]').click();assert page.locator('#status-panel').get_attribute('data-tone')=='expired'
+  page.select_option('#alive','unknown');page.locator('button[type=submit]').click();assert page.locator('#status-panel').get_attribute('data-tone')=='neutral'
   page.check('#scope-right');page.click('button[type=reset]');page.wait_for_timeout(100);assert page.locator('#scope-work').is_checked();assert page.locator('#kind option').count()==7;assert page.locator('#result').is_hidden();page.check('#scope-right');page.click('#example');assert page.locator('#scope-work').is_checked();assert page.locator('#result').is_visible();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');assert not errors,errors
   print(f'PASS Chromium {width}x{height}: two modes, 11 choices, photograph subtype and posthumous publication, author count (1, 2, 3, 12, unknown), last-author shortcut, origin radio cards and examples, searchable country combobox with initial-letter and keyboard selection, shorter-term comparison, next-year expiry, status date label, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors')
   page.close()
