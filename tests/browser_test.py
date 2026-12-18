@@ -6,7 +6,7 @@ with sync_playwright() as p:
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=4.7"></script><script src="engine.js?v=4.7"></script><script src="app.js?v=4.7"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
+  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=4.7.1"></script><script src="engine.js?v=4.7.1"></script><script src="app.js?v=4.7.1"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
   assert page.locator('#scope-work').is_checked()
   assert page.locator('#kind option').count()==7
   assert not page.locator('#kind option[value=gov]').count()
@@ -133,6 +133,7 @@ with sync_playwright() as p:
   assert page.locator('#country-option-MY').is_visible()
   assert page.locator('#country-option-MT').is_visible()
   assert not page.locator('#country-option-JP').count()
+  assert all(t.startswith('M') for t in page.locator('#country-list [role=option]').all_text_contents())
   page.click('#country-option-MT')
   assert page.locator('#country').input_value()=='MT'
   page.fill('#countrySearch','Japan')
