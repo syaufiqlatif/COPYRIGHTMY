@@ -6,18 +6,36 @@ with sync_playwright() as p:
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-  page.set_content((ROOT/'index.html').read_text().replace('<script src="engine.js"></script><script src="app.js"></script>', '<script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
+  page.set_content((ROOT/'index.html').read_text().replace('<script src="engine.js?v=4"></script><script src="app.js?v=4"></script>', '<script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
   for k in ['literary','music','art','photo','joint','anon','post','edition','sound','broadcast','film','gov','perform','rem']:
    page.select_option('#kind',k)
    for el in page.locator('#fields input').all():
     id=el.get_attribute('id'); typ=el.get_attribute('type'); el.fill('1980-01-01' if typ=='date' else ('1990' if id=='published' else '1980'))
    page.locator('button[type=submit]').click();assert page.locator('#result').is_visible(),(width,k,page.locator('#error').inner_text());assert '2030' in page.locator('#result').inner_text() or '2040' in page.locator('#result').inner_text(),k
+  page.select_option('#kind','literary')
+  assert page.locator('#joint-no').is_checked()
+  page.check('#joint-yes');assert page.locator('#authorCount').is_visible()
+  page.fill('#death','1980-06-01');page.fill('#death2','1990-09-20')
+  page.locator('button[type=submit]').click()
+  assert '1 January 1991' in page.locator('#facts').inner_text()
+  assert '31 December 2040' in page.locator('#expiry').inner_text()
+  assert '17(4)' in page.locator('#facts').inner_text()
+  page.select_option('#alive2','alive');page.locator('button[type=submit]').click()
+  assert 'still alive' in page.locator('#status').inner_text()
+  page.select_option('#alive2','dead');page.fill('#death2','1990-09-20')
+  page.select_option('#authorCount','3');page.fill('#death3','2000-02-29')
+  page.locator('button[type=submit]').click();assert '31 December 2050' in page.locator('#expiry').inner_text()
+  page.click('#lang');assert 'Pengarang' in page.locator('#fields').inner_text();assert '31 Disember 2050' in page.locator('#expiry').inner_text()
+  page.click('#lang');page.check('#joint-no');assert not page.locator('#death2').count()
+  page.fill('#death','1980-06-01');page.locator('button[type=submit]').click();assert '31 December 2030' in page.locator('#expiry').inner_text()
+  assert page.locator('label[for=asof]').inner_text()=='Check copyright status on'
   page.click('#lang');assert 'Kalkulator' in page.locator('h1').inner_text();assert page.locator('#result').is_visible();page.click('#theme');assert page.locator('html').get_attribute('data-theme')=='dark';page.click('#lang');page.click('#theme');
   with page.expect_download() as dl: page.click('#export')
   assert dl.value.suggested_filename=='CopyrightMY-assessment.txt';assert 'CopyrightMY' in Path(dl.value.path()).read_text()
   page.evaluate('window.print=()=>{window.printCalled=true}');page.click('#print');assert page.evaluate('window.printCalled')
   page.click('#copy');page.wait_for_timeout(200);assert page.locator('#notice').inner_text()
   page.click('button[type=reset]');page.wait_for_timeout(100);assert page.locator('#result').is_hidden();page.click('#example');assert page.locator('#result').is_visible();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');assert not errors,errors
-  print(f'PASS Chromium {width}x{height}: 14 categories, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors')
+  print(f'PASS Chromium {width}x{height}: 14 categories, joint authors (yes/no and 3 authors), next-year expiry, status date label, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors')
   page.close()
  b.close()
+
