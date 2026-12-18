@@ -28,16 +28,35 @@ function render(v={}){const k=$('kind').value, f=$('fields');f.replaceChildren()
  const death=(i=1,multi=false)=>field('death'+(i===1?'':i),multi?'Author '+i+' — date of death':'Date of death',multi?'Pengarang '+i+' — tarikh kematian':'Tarikh kematian',null,false,'date');
  const yr=(id,a,b,o=false)=>field(id,a,b,null,o);const pub=()=>field('pub','Publication status','Status penerbitan',[['yes','Published','Diterbitkan'],['no','Unpublished','Belum diterbitkan'],['unknown','Unknown','Tidak diketahui']]);
  function authors(){
-  let group=document.createElement('fieldset');group.className='authorship';let legend=document.createElement('legend');legend.textContent=T('Is there another joint author?','Adakah terdapat pengarang bersama lain?');group.append(legend);
-  let hint=document.createElement('p');hint.className='hint';hint.textContent=T('Select Yes if two or more people jointly authored this work.','Pilih Ya jika dua orang atau lebih bersama-sama mengarang karya ini.');group.append(hint);
-  const chosen=k==='joint'?'yes':(v.joint||'no');
-  let choices=document.createElement('div');choices.className='choices';
-  for(const [val,en,bm] of [['no','No','Tidak'],['yes','Yes','Ya']]){
-   const l=document.createElement('label'),el=document.createElement('input');el.type='radio';el.name='joint';el.value=val;el.id='joint-'+val;el.checked=chosen===val;el.disabled=k==='joint'&&val==='no';l.append(el,document.createTextNode(T(en,bm)));choices.append(l);
-  }group.append(choices);f.append(group);
-  const multi=chosen==='yes';let n=1;
-  if(multi){n=+field('authorCount','Number of authors (including the first author)','Bilangan pengarang (termasuk pengarang pertama)',Array.from({length:9},(_,i)=>[String(i+2),String(i+2),String(i+2)]));}
-  const statuses=[];for(let i=1;i<=n;i++){const status=authorStatus(i,multi);statuses.push(status);if(status==='dead')death(i,multi);}
+  const options=[['1','1 (single author)','1 (seorang pengarang)'],...Array.from({length:9},(_,i)=>[String(i+2),String(i+2),String(i+2)]),['more','More than 10','Lebih daripada 10'],['unknown','Joint authors — number unknown','Pengarang bersama — bilangan tidak diketahui']];
+  const choice=field('authorChoice','Number of authors (optional)','Bilangan pengarang (pilihan)',options);
+  const note=(a,b)=>{const el=document.createElement('p');el.className='hint';el.textContent=T(a,b);f.append(el)};
+  const hidden=(id,value)=>{const el=document.createElement('input');el.type='hidden';el.id=id;el.value=value;f.append(el)};
+  let n=choice==='unknown'?null:Number(choice);
+  if(choice==='more'){
+   field('customCount','Total number of authors','Jumlah pengarang',null,false);
+   const el=$('customCount');el.min='11';el.max='100';el.placeholder='11–100';if(v.customCount==null)el.value='11';n=Number(el.value);
+  }
+  const multi=choice!=='1';
+  hidden('joint',multi?'yes':'no');
+  hidden('authorCount',n===null?'':String(n));
+  if(!multi){note('One author is selected by default. Change the number only if this is a work of joint authorship.','Seorang pengarang dipilih secara lalai. Ubah bilangan jika karya ini ialah karya pengarang bersama.');const status=authorStatus();if(status==='dead')death();return status;}
+  note('For joint authorship, section 17(4) uses the last surviving author. No author names are needed.','Bagi karya pengarang bersama, seksyen 17(4) menggunakan pengarang yang meninggal dunia terakhir. Nama pengarang tidak diperlukan.');
+  let method='last';
+  if(n!==null){
+   // The shortcut also works for very large groups without collecting every death date.
+   const methodOpts=[['all','Enter details for each author','Masukkan butiran setiap pengarang'],['last','Use the last surviving author only','Gunakan pengarang terakhir sahaja']];
+   if(choice==='more'&&v.authorMode==null)methodOpts.reverse();
+   method=field('authorMode','How would you like to enter the author details?','Bagaimanakah anda ingin memasukkan butiran pengarang?',methodOpts);
+  }else hidden('authorMode','last');
+  if(method==='last'){
+   const status=field('lastAlive','Last surviving author — status','Pengarang terakhir — status',[['unknown','Unknown','Tidak diketahui'],['dead','All authors deceased; last death known','Semua pengarang meninggal dunia; tarikh terakhir diketahui'],['alive','At least one author alive','Sekurang-kurangnya seorang masih hidup']]);
+   if(status==='dead')field('lastDeath','Date the last surviving author died','Tarikh kematian pengarang terakhir',null,false,'date');
+   note('Choose deceased only if you know all authors have died and know the latest death date. Otherwise select Alive or Unknown.','Pilih meninggal dunia hanya jika semua pengarang telah meninggal dunia dan tarikh terakhir diketahui. Jika tidak, pilih Masih hidup atau Tidak diketahui.');
+   return status;
+  }
+  if(!Number.isInteger(n)||n<2||n>100)return 'unknown';
+  const statuses=[];for(let i=1;i<=n;i++){const status=authorStatus(i,true);statuses.push(status);if(status==='dead')death(i,true);}
   return statuses.includes('alive')?'alive':statuses.includes('unknown')?'unknown':'dead';
  }
  if(k==='art'){
@@ -46,14 +65,14 @@ function render(v={}){const k=$('kind').value, f=$('fields');f.replaceChildren()
  }
  if(E.known.includes(k)||k==='post'){
   const state=authors();if(state==='dead'){
-   let p=field('pub',k==='joint'||f.querySelector('#joint-yes:checked')?'Was the work first published before or after the last author died?':'Was the work first published before or after the author died?',k==='joint'||f.querySelector('#joint-yes:checked')?'Adakah karya pertama kali diterbitkan sebelum atau selepas pengarang terakhir meninggal dunia?':'Adakah karya pertama kali diterbitkan sebelum atau selepas pengarang meninggal dunia?',k==='post'?[['after','First published after death','Pertama kali diterbitkan selepas kematian'],['no','Still unpublished','Belum diterbitkan'],['unknown','Unknown','Tidak diketahui']]:[['before','Published before death','Diterbitkan sebelum kematian'],['after','First published after death','Pertama kali diterbitkan selepas kematian'],['no','Still unpublished','Belum diterbitkan'],['unknown','Unknown','Tidak diketahui']]);if(p==='after')yr('published','First publication year','Tahun penerbitan pertama');
+   let p=field('pub',k==='joint'||$('joint')?.value==='yes'?'Was the work first published before or after the last author died?':'Was the work first published before or after the author died?',k==='joint'||$('joint')?.value==='yes'?'Adakah karya pertama kali diterbitkan sebelum atau selepas pengarang terakhir meninggal dunia?':'Adakah karya pertama kali diterbitkan sebelum atau selepas pengarang meninggal dunia?',k==='post'?[['after','First published after death','Pertama kali diterbitkan selepas kematian'],['no','Still unpublished','Belum diterbitkan'],['unknown','Unknown','Tidak diketahui']]:[['before','Published before death','Diterbitkan sebelum kematian'],['after','First published after death','Pertama kali diterbitkan selepas kematian'],['no','Still unpublished','Belum diterbitkan'],['unknown','Unknown','Tidak diketahui']]);if(p==='after')yr('published','First publication year','Tahun penerbitan pertama');
   }
  }
  else if(k==='anon'){let i=field('identity','Author identity','Identiti pengarang',[['unknown','Still unknown','Masih tidak diketahui'],['known','Identity revealed','Identiti diketahui']]);if(i==='known'){authors()}else{let p=field('pub','Anonymous / pseudonymous publication','Penerbitan tanpa nama / nama samaran',[['yes','Published','Diterbitkan'],['no','Not established','Belum dipastikan']]);if(p==='yes'){yr('made','Creation year','Tahun penciptaan');yr('published','First publication year','Tahun penerbitan pertama');yr('available','First public availability year (if applicable)','Tahun pertama tersedia kepada awam (jika berkenaan)',true)}}}
  else if(k==='perform'){yr('given','Performance year','Tahun persembahan');yr('fixed','Sound fixation year (if applicable)','Tahun penetapan bunyi (jika berkenaan)',true)}
  else if(['sound','rem','film','gov'].includes(k)){let p=pub();if(p==='yes'){yr('trigger','First publication year','Tahun penerbitan pertama');if(['sound','rem'].includes(k))yr('fixed','Fixation year (if known)','Tahun penetapan (jika diketahui)',true)}else if(p==='no'&&['sound','rem'].includes(k))yr('trigger','Fixation year','Tahun penetapan')}
  else yr('trigger',k==='broadcast'?'First broadcast year':'First edition publication year',k==='broadcast'?'Tahun siaran pertama':'Tahun penerbitan edisi pertama');
- f.querySelectorAll('select, input[type=radio]').forEach(e=>e.addEventListener('change',()=>{let v=values();render(v);clear()}));f.querySelectorAll('input:not([type=radio])').forEach(e=>e.addEventListener('input',clear));}
+ f.querySelectorAll('select, input[type=radio], #customCount').forEach(e=>e.addEventListener('change',()=>{let v=values();render(v);clear()}));f.querySelectorAll('input:not([type=radio])').forEach(e=>e.addEventListener('input',clear));}
 const statuses={within:['Still within the protection period','Masih dalam tempoh perlindungan'],expired:['Estimated protection period has ended','Anggaran tempoh perlindungan telah tamat'],alive:['Author still alive — no fixed expiry','Pengarang masih hidup — tiada tarikh tamat tetap'],pending:['Expiry not determinable','Tamat tempoh tidak dapat ditentukan'],review:['Legal review required','Semakan undang-undang diperlukan']};
 const fmt=s=>new Date(s+'T12:00:00').toLocaleDateString(lang?'ms-MY':'en-GB',{day:'numeric',month:'long',year:'numeric'});
 function show(r){
@@ -64,7 +83,7 @@ function show(r){
  add(T('Category','Kategori'),E.names[r.k][lang]);
  if(r.artType&&r.artType!=='general')add(T('Type of artistic work','Jenis karya seni'),E.artTypes[r.artType][lang]);
  if(r.artType==='photo')add(T('Classification / authorship','Pengelasan / kepengarangan'),T('Sections 3 and 7(1)(c)','Seksyen 3 dan 7(1)(c)'));
- if(r.joint)add(T('Joint authorship','Pengarang bersama'),r.authorCount?T(r.authorCount+' authors',r.authorCount+' pengarang'):T('Yes','Ya'));
+ if(r.joint){add(T('Joint authorship','Pengarang bersama'),r.authorCount?T(r.authorCount+' authors',r.authorCount+' pengarang'):T('Yes — number unknown','Ya — bilangan tidak diketahui'));if(r.authorMode==='last')add(T('Author details','Butiran pengarang'),T('Last surviving author only','Pengarang terakhir sahaja'));}
  add(T('Legal provision','Peruntukan undang-undang'),T('Section ','Seksyen ')+r.section);
  add(T('Status checked on','Status disemak pada'),fmt(r.asof));
  if(r.year!==null){
