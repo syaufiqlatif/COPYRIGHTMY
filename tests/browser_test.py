@@ -6,7 +6,7 @@ with sync_playwright() as p:
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=4.7.1"></script><script src="engine.js?v=4.7.1"></script><script src="app.js?v=4.7.1"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
+  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=4.8"></script><script src="engine.js?v=4.8"></script><script src="app.js?v=4.8"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
   assert page.locator('#scope-work').is_checked()
   assert page.locator('#kind option').count()==7
   assert not page.locator('#kind option[value=gov]').count()
@@ -101,7 +101,10 @@ with sync_playwright() as p:
   assert '31 December 2050' in page.locator('#expiry').inner_text()
   assert '31 December 2070' in page.locator('#facts').inner_text()
   assert '5(1)–(2)' in page.locator('#facts').inner_text()
-  page.locator('#foreign-advanced summary').click()
+  page.locator('#foreign-advanced > summary').click()
+  assert page.locator('#foreignEnd').is_visible()
+  assert not page.locator('#foreignBasis').is_visible()
+  page.locator('#foreign-legal > summary').click()
   page.select_option('#foreignBasis','only')
   page.fill('#foreignEnd','2040-06-30')
   page.locator('button[type=submit]').click()
