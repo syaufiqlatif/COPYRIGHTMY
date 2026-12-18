@@ -7,7 +7,7 @@ const photoNote=msg('A photograph is an artistic work under section 3 and sectio
 const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;const d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s&&s.slice(0,4)!=='0000'};
 const pad=n=>String(n).padStart(2,'0');const yearstr=n=>String(n).padStart(4,'0');
 function anniversary(s){const [y,m,d]=s.split('-').map(Number),t=y+50;return `${yearstr(t)}-${pad(m)}-${pad(Math.min(d,new Date(Date.UTC(t,m,0)).getUTCDate()))}`}
-function calculate(k,v,asof){
+function calculateDomestic(k,v,asof){
  const fail=(a,b)=>{throw new Error(JSON.stringify(msg(a,b)))};
  if(k==='photo'){k='art';v={...v,artType:'photo'};}
  if(k==='art'&&v.artType!=null&&!artTypes[v.artType])fail('Choose a valid type of artistic work.','Pilih jenis karya seni yang sah.');
@@ -72,7 +72,63 @@ function calculate(k,v,asof){
  if(k==='edition')r.warnings.push(msg('Edition copyright is separate from underlying works.','Hak cipta edisi berasingan daripada karya asal.'));
  return calendar(section,t,k==='broadcast'?msg('First broadcast year.','Tahun siaran pertama.'):['sound','rem'].includes(k)&&v.pub==='no'?msg('Fixation year applies while unpublished.','Tahun penetapan terpakai jika belum diterbitkan.'):msg('First publication year determines the calendar-year term.','Tahun penerbitan pertama menentukan tempoh tahun kalendar.'));
 }
-const api={names,known,artTypes,photoNote,calculate,validDate,anniversary};if(typeof module==='object')module.exports=api;else root.CopyrightEngine=api;
+// A foreign term is compared only when the work subsists in Malaysia solely via the 1990 Regulations.
+// All foreign dates are user-verified last days of protection, not automatically inferred from nationality.
+const foreignEligible=['literary','music','art','joint','post','anon','film','sound','broadcast','edition'];
+function nextDay(s){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().split('T')[0];}
+function calculate(k,v,asof){
+ const r=calculateDomestic(k,v,asof);
+ const origin=v.origin||'my';
+ if(origin==='my')return r;
+ const fail=(a,b)=>{throw new Error(JSON.stringify(msg(a,b)))};
+ if(!['foreign','unknown'].includes(origin))fail('Select a valid work origin.','Pilih asal karya yang sah.');
+ const f={...r,origin,country:(v.country||'').trim().slice(0,120),domesticEnd:r.end,foreignEnd:null,foreignBasis:v.foreignBasis||'unknown',foreignComparison:null,upperBound:null,warnings:[...r.warnings]};
+ const caution=(a,b)=>f.warnings.push(msg(a,b));
+ const provisional=()=>({...f,status:'review',end:null,after:null,upperBound:r.end});
+ if(origin==='unknown'){
+  caution('Work origin is unknown. The Act-based date is only a reference; establish the applicable qualification and any foreign duration limit.','Asal karya tidak diketahui. Tarikh berdasarkan Akta hanyalah rujukan; tentukan kelayakan dan sebarang had tempoh asing.');
+  return provisional();
+ }
+ if(!foreignEligible.includes(r.k)){
+  caution('A foreign connection does not automatically bring this right within Regulation 5. Review the relevant qualification rules (sections 10A, 11 or 16B, as applicable). The Act calculation is a reference only.','Kaitan asing tidak secara automatik menyebabkan hak ini tertakluk kepada Peraturan 5. Semak syarat kelayakan berkaitan (seksyen 10A, 11 atau 16B, mengikut kesesuaian). Pengiraan Akta hanyalah rujukan.');
+  return provisional();
+ }
+ const basis=f.foreignBasis;
+ if(!['only','direct','unknown'].includes(basis))fail('Choose the basis of Malaysian protection.','Pilih asas perlindungan di Malaysia.');
+ const qual=['sound','broadcast'].includes(r.k)?msg('Regulation 4 / Schedule '+(r.k==='sound'?'1':'2')+': check that the relevant country was a WTO member at the applicable time.','Peraturan 4 / Jadual '+(r.k==='sound'?'1':'2')+': semak sama ada negara berkaitan ialah ahli WTO pada masa berkenaan.'):r.k==='edition'?msg('Regulation 4 / Schedule 3: the United Kingdom is listed for published editions; check independent qualification under section 9 if applicable.','Peraturan 4 / Jadual 3: United Kingdom disenaraikan bagi edisi diterbitkan; semak kelayakan bebas di bawah seksyen 9 jika berkenaan.'):msg('Regulations 2 and 3: establish the country of origin and qualifying Berne-country connection; first publication, making, residence or other relevant facts may matter.','Peraturan 2 dan 3: tentukan negara asal dan hubungan negara Berne yang melayakkan; penerbitan pertama, penciptaan, pemastautinan atau fakta lain mungkin berkaitan.');
+ f.warnings.push(qual);
+ if(basis==='direct'){
+  caution('You indicated independent qualification under the Act. Regulation 5 is not automatically applied because it concerns rights subsisting solely through the 1990 Regulations. Confirm the qualification route.','Anda menyatakan kelayakan bebas di bawah Akta. Peraturan 5 tidak digunakan secara automatik kerana ia berkaitan hak yang wujud semata-mata melalui Peraturan 1990. Sahkan asas kelayakan.');
+  return f;
+ }
+ const end=v.foreignEnd||'';
+ if(end&&!validDate(end))fail('Enter a valid foreign last day of protection, or leave it blank if unknown.','Masukkan hari terakhir perlindungan asing yang sah, atau kosongkan jika tidak diketahui.');
+ f.foreignEnd=end||null;
+ if(basis==='unknown'){
+  if(end&&r.end)f.foreignComparison=end<r.end?end:r.end;
+  caution('Regulation 5 may apply if the work qualifies solely under the 1990 Regulations. Any comparison shown is conditional until that basis is confirmed.','Peraturan 5 mungkin terpakai jika karya layak semata-mata di bawah Peraturan 1990. Sebarang perbandingan adalah bersyarat sehingga asas itu disahkan.');
+  return provisional();
+ }
+ f.regulation='5(1)–(2)';
+ caution('Regulation 5 applies here on your stated assumption that copyright subsists solely under the 1990 Regulations. Verify the foreign qualification, applicable law, and historical subsistence.','Peraturan 5 terpakai berdasarkan andaian anda bahawa hak cipta wujud semata-mata di bawah Peraturan 1990. Sahkan kelayakan asing, undang-undang terpakai dan kewujudan hak terdahulu.');
+ if(!end){
+  caution('The foreign expiry is unknown. Only the estimated Malaysian maximum can be shown; a shorter foreign term may reduce it.','Tarikh tamat asing tidak diketahui. Hanya anggaran had maksimum Malaysia dapat ditunjukkan; tempoh asing yang lebih pendek mungkin mengurangkannya.');
+  return provisional();
+ }
+ if(!r.end){
+  caution('The Malaysian expiry cannot yet be determined. The foreign date is a ceiling if Regulation 5 applies, not a confirmed final expiry.','Tarikh tamat Malaysia belum dapat ditentukan. Tarikh asing ialah had maksimum jika Peraturan 5 terpakai, bukan tarikh tamat muktamad.');
+  return {...f,status:'review',end:null,after:null,upperBound:end};
+ }
+ const effective=end<r.end?end:r.end;
+ const comparison=end<r.end?'foreign':end>r.end?'malaysia':'equal';
+ const explanations={
+  foreign:msg('The verified foreign expiry is earlier than the Malaysian estimate. Regulation 5(1) limits protection to the earlier foreign date.','Tarikh tamat asing yang disahkan lebih awal daripada anggaran Malaysia. Peraturan 5(1) mengehadkan perlindungan kepada tarikh asing yang lebih awal.'),
+  malaysia:msg('The foreign protection lasts longer. Regulation 5(2) caps protection at the applicable Malaysian duration; the extra foreign years do not extend protection in Malaysia.','Perlindungan asing lebih panjang. Peraturan 5(2) mengehadkan perlindungan kepada tempoh Malaysia yang terpakai; tahun tambahan asing tidak melanjutkan perlindungan di Malaysia.'),
+  equal:msg('The foreign expiry and Malaysian estimated expiry coincide. The same date applies under the comparison.','Tarikh tamat asing dan anggaran Malaysia adalah sama. Tarikh yang sama terpakai dalam perbandingan.')};
+ const status=asof>effective?'expired':r.status==='review'?'review':'within';
+ return {...f,end:effective,after:nextDay(effective),status,foreignComparison:effective,comparisonReason:explanations[comparison]};
+}
+const api={names,known,artTypes,photoNote,calculate,foreignEligible,validDate,anniversary};if(typeof module==='object')module.exports=api;else root.CopyrightEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 
