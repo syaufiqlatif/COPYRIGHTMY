@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),{calculate,validDate}=require('../engine.js');let n=0;const test=(name,fn)=>{fn();n++;console.log('PASS '+name)};const c=(k,v,d='2026-12-10')=>calculate(k,v,d);
-for(const k of ['literary','music','art','photo','joint'])test(k,()=>assert.equal(c(k,{alive:'dead',death:'1980-06-01',pub:'before'}).end,'2030-06-01'));
+for(const k of ['literary','music','art','photo','joint'])test(k,()=>assert.equal(c(k,{alive:'dead',death:'1980-06-01',pub:'before'}).end,'2030-12-31'));
 test('joint section',()=>assert.equal(c('joint',{alive:'dead',death:'1980-06-01',pub:'before'}).section,'17(1) + 17(4)'));
 test('alive',()=>assert.equal(c('literary',{alive:'alive'}).status,'alive'));
 test('unknown death',()=>assert.equal(c('literary',{alive:'unknown'}).status,'pending'));
@@ -7,7 +7,7 @@ test('posthumous',()=>assert.equal(c('post',{death:'1980-06-01',pub:'after',publ
 test('joint posthumous',()=>assert.equal(c('joint',{alive:'dead',death:'1980-06-01',pub:'after',published:'1990'}).section,'17(2) + 17(4)'));
 test('unpublished deceased',()=>assert.equal(c('art',{alive:'dead',death:'1980-06-01',pub:'no'}).status,'pending'));
 test('anonymous latest',()=>assert.equal(c('anon',{identity:'unknown',pub:'yes',made:'1990',published:'1995',available:'1996'}).end,'2046-12-31'));
-test('identity revealed',()=>assert.equal(c('anon',{identity:'known',alive:'dead',death:'1980-06-01'}).end,'2030-06-01'));
+test('identity revealed',()=>assert.equal(c('anon',{identity:'known',alive:'dead',death:'1980-06-01'}).end,'2030-12-31'));
 test('anonymous unpublished',()=>assert.equal(c('anon',{identity:'unknown',pub:'no'}).status,'pending'));
 for(const k of ['edition','sound','broadcast','film','gov','rem'])test(k,()=>assert.equal(c(k,{pub:'yes',trigger:'2000'}).end,'2050-12-31'));
 for(const k of ['sound','rem'])test(k+' unpublished',()=>assert.equal(c(k,{pub:'no',trigger:'2001'}).end,'2051-12-31'));
@@ -16,7 +16,20 @@ test('performance',()=>assert.equal(c('perform',{given:'2000'}).end,'2050-12-31'
 test('performance alternative',()=>assert.equal(c('perform',{given:'2000',fixed:'2001'}).status,'review'));
 test('calendar boundary last day',()=>assert.equal(c('film',{pub:'yes',trigger:'1976'},'2026-12-31').status,'within'));
 test('calendar boundary next day',()=>assert.equal(c('film',{pub:'yes',trigger:'1976'},'2027-01-01').status,'expired'));
-test('anniversary boundary',()=>assert.equal(c('literary',{alive:'dead',death:'1976-12-10',pub:'before'}).status,'review'));
-test('leap day',()=>assert.equal(c('literary',{alive:'dead',death:'2000-02-29',pub:'before'}).end,'2050-02-28'));
+test('final-year legal review',()=>assert.equal(c('literary',{alive:'dead',death:'1976-12-10',pub:'before'}).status,'review'));
+test('leap day calendar count',()=>assert.equal(c('literary',{alive:'dead',death:'2000-02-29',pub:'before'}).end,'2050-12-31'));
 for(const [name,k,v] of [['future year','film',{pub:'yes',trigger:'2027'}],['noninteger','film',{pub:'yes',trigger:'2000.5'}],['missing year','film',{pub:'yes',trigger:''}],['future death','literary',{alive:'dead',pub:'before',death:'2027-01-01'}],['posthumous chronology','post',{pub:'after',death:'2000-01-01',published:'1999'}],['anonymous chronology','anon',{identity:'unknown',pub:'yes',made:'2000',published:'1999'}],['fixation chronology','sound',{pub:'yes',trigger:'2000',fixed:'2001'}],['performance chronology','perform',{given:'2000',fixed:'1999'}]])test(name,()=>assert.throws(()=>c(k,v)));
-test('invalid calendar date',()=>assert.equal(validDate('2026-02-30'),false));console.log(`${n} engine tests passed`);
+test('invalid calendar date',()=>assert.equal(validDate('2026-02-30'),false));const authors={joint:'yes',authorCount:'2',alive:'dead',death:'1980-03-01',alive2:'dead',death2:'1990-09-20',pub:'before'};
+test('joint yes takes latest death',()=>{const r=c('literary',authors);assert.equal(r.section,'17(1) + 17(4)');assert.equal(r.start,'1991-01-01');assert.equal(r.end,'2040-12-31');assert.equal(r.after,'2041-01-01');assert.equal(r.authorCount,2);});
+test('joint yes reverse death order',()=>assert.equal(c('art',{...authors,death:'1999-01-01'}).end,'2049-12-31'));
+test('joint third author',()=>assert.equal(c('music',{...authors,authorCount:'3',alive3:'dead',death3:'2001-05-01'}).end,'2051-12-31'));
+test('joint any alive',()=>assert.equal(c('photo',{...authors,alive2:'alive',death2:''}).status,'alive'));
+test('joint unknown status',()=>assert.equal(c('music',{...authors,alive2:'unknown',death2:''}).status,'pending'));
+test('joint missing death invalid',()=>assert.throws(()=>c('literary',{...authors,death2:''})));
+test('joint posthumous uses latest death',()=>assert.equal(c('art',{...authors,pub:'after',published:'1995'}).end,'2045-12-31'));
+test('joint posthumous rejects earlier publication',()=>assert.throws(()=>c('art',{...authors,pub:'after',published:'1985'})));
+test('joint anonymous identity revealed',()=>assert.equal(c('anon',{...authors,identity:'known'}).section,'17(3) proviso / 17(1) + 17(4)'));
+test('life calendar next day',()=>assert.equal(c('literary',{alive:'dead',death:'1976-06-01',pub:'before'},'2027-01-01').status,'expired'));
+test('life calendar start',()=>assert.equal(c('literary',{alive:'dead',death:'2000-06-01',pub:'before'}).start,'2001-01-01'));
+console.log(`${n} engine tests passed`);
+
