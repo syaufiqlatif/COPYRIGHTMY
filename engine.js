@@ -2,11 +2,15 @@
 const msg=(en,bm)=>[en,bm];
 const names={literary:msg('Literary work','Karya sastera'),music:msg('Musical work','Karya muzik'),art:msg('Artistic work','Karya seni'),photo:msg('Photograph','Fotograf'),joint:msg('Joint authorship','Karya pengarang bersama'),anon:msg('Anonymous / pseudonymous work','Karya tanpa nama / nama samaran'),post:msg('Posthumous work','Karya selepas kematian'),edition:msg('Published edition','Edisi diterbitkan'),sound:msg('Sound recording','Rakaman bunyi'),broadcast:msg('Broadcast','Siaran'),film:msg('Film','Filem'),gov:msg('Government / qualifying body work','Karya Kerajaan / badan yang layak'),perform:msg('Performers’ rights','Hak pelaku'),rem:msg('Equitable remuneration','Saraan saksama')};
 const known=['literary','music','art','photo','joint'];
+const artTypes={general:msg('Other / unspecified artistic work','Karya seni lain / tidak dinyatakan'),photo:msg('Photograph','Fotograf'),graphic:msg('Graphic work','Karya grafik'),sculpture:msg('Sculpture','Arca'),collage:msg('Collage','Kolaj'),architecture:msg('Work of architecture','Karya seni bina'),craft:msg('Artistic craftsmanship','Pertukangan seni')};
+const photoNote=msg('A photograph is an artistic work under section 3 and section 7(1)(c). Its author is the person who arranged for it to be taken (section 3, definition of author, paragraph (d)), not necessarily the person who took the photograph. Section 17 governs its duration; former section 21 was deleted by Act A994.','Fotograf ialah karya seni di bawah seksyen 3 dan seksyen 7(1)(c). Pengarangnya ialah orang yang mengurus pengambilan fotograf (seksyen 3, takrif pengarang, perenggan (d)), bukan semestinya orang yang mengambil fotograf itu. Seksyen 17 menentukan tempohnya; seksyen 21 terdahulu dipotong oleh Akta A994.');
 const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;const d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s&&s.slice(0,4)!=='0000'};
 const pad=n=>String(n).padStart(2,'0');const yearstr=n=>String(n).padStart(4,'0');
 function anniversary(s){const [y,m,d]=s.split('-').map(Number),t=y+50;return `${yearstr(t)}-${pad(m)}-${pad(Math.min(d,new Date(Date.UTC(t,m,0)).getUTCDate()))}`}
 function calculate(k,v,asof){
  const fail=(a,b)=>{throw new Error(JSON.stringify(msg(a,b)))};
+ if(k==='photo'){k='art';v={...v,artType:'photo'};}
+ if(k==='art'&&v.artType!=null&&!artTypes[v.artType])fail('Choose a valid type of artistic work.','Pilih jenis karya seni yang sah.');
  if(!names[k]||!validDate(asof))fail('Select a category and a valid status-check date.','Pilih kategori dan tarikh semakan status yang sah.');
  const max=+asof.slice(0,4);const y=(key,optional=false)=>{const a=v[key];if((a==null||a==='')&&optional)return null;if(!/^\d{1,4}$/.test(String(a))||+a<1||+a>max)fail('Enter valid event years no later than the year you are checking.','Masukkan tahun peristiwa yang sah, tidak melebihi tahun semakan.');return +a};
  // Resolve the last surviving joint author from every author's details.
@@ -22,7 +26,7 @@ function calculate(k,v,asof){
   v={...v,alive:authors.some(a=>a.alive==='alive')?'alive':authors.some(a=>a.alive==='unknown')?'unknown':'dead',death:authors.filter(a=>a.alive==='dead').map(a=>a.death).sort().pop()};
  }
  const jointRef=joint?' + 17(4)':'';
- const base={k,asof,joint,authorCount,section:'',year:null,start:null,end:null,after:null,formula:null,reason:msg('',''),warnings:[],status:'pending'};let r=base;
+ const base={k,asof,joint,authorCount,artType:k==='art'?(v.artType||'general'):null,section:'',year:null,start:null,end:null,after:null,formula:null,reason:msg('',''),warnings:[],status:'pending'};let r=base;
  const pending=(section,reason,status='pending')=>({...r,section,reason,status});
  const calendar=(section,year,reason)=>({...r,section,year,start:`${yearstr(year+1)}-01-01`,end:`${yearstr(year+50)}-12-31`,after:`${yearstr(year+51)}-01-01`,formula:msg(`${year} → 1 January ${year+1} → 50 years → 31 December ${year+50}`,`${year} → 1 Januari ${year+1} → 50 tahun → 31 Disember ${year+50}`),reason,status:asof<=`${yearstr(year+50)}-12-31`?'within':'expired',warnings:[...r.warnings,...(year===max?[msg('Make sure the event had already happened on the date you are checking.','Pastikan peristiwa telah berlaku pada tarikh semakan.')]:[])]});
  const hist=()=>r.warnings.push(msg('For older works, earlier copyright laws may give a different result. Check whether the work was still protected when the law changed.','Bagi karya lama, undang-undang hak cipta terdahulu mungkin memberikan keputusan berbeza. Semak sama ada karya masih dilindungi apabila undang-undang berubah.'));
@@ -39,7 +43,7 @@ function calculate(k,v,asof){
  };
 
  if(known.includes(k)||k==='post'){
-  const joint=jointRef;if(k==='photo')r.warnings.push(msg('For photographs, the statutory author is the person who arranged the taking of the photograph (s 3). Check historical rules.','Bagi fotograf, pengarang statutori ialah orang yang mengurus pengambilan fotograf (s 3). Semak peraturan sejarah.'));
+  const joint=jointRef;if(r.artType==='photo'){r.warnings.push(photoNote);r.warnings.push(msg('If the photograph was made under earlier law, check the old duration rule and whether the right still existed when the law changed.','Jika fotograf dihasilkan di bawah undang-undang terdahulu, semak peraturan tempoh lama dan sama ada hak masih wujud apabila undang-undang berubah.'));}
   if(k==='post'&&v.alive&&v.alive!=='dead')return pending('17(2)'+joint,msg('This rule applies after the author (or last surviving joint author) dies.','Kaedah ini terpakai selepas pengarang (atau pengarang bersama terakhir) meninggal dunia.'));
   if(k!=='post'&&v.alive!=='dead')return life('17(1)'+joint);
   if(k!=='post'&&v.pub==='before')return life('17(1)'+joint);
@@ -61,6 +65,7 @@ function calculate(k,v,asof){
  if(k==='edition')r.warnings.push(msg('Edition copyright is separate from underlying works.','Hak cipta edisi berasingan daripada karya asal.'));
  return calendar(section,t,k==='broadcast'?msg('First broadcast year.','Tahun siaran pertama.'):['sound','rem'].includes(k)&&v.pub==='no'?msg('Fixation year applies while unpublished.','Tahun penetapan terpakai jika belum diterbitkan.'):msg('First publication year determines the calendar-year term.','Tahun penerbitan pertama menentukan tempoh tahun kalendar.'));
 }
-const api={names,known,calculate,validDate,anniversary};if(typeof module==='object')module.exports=api;else root.CopyrightEngine=api;
+const api={names,known,artTypes,photoNote,calculate,validDate,anniversary};if(typeof module==='object')module.exports=api;else root.CopyrightEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
+
 
