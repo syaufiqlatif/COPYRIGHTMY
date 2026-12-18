@@ -62,6 +62,22 @@ test('foreign performer no automatic cap',()=>{const r=c('perform',{origin:'fore
 test('foreign government special check',()=>assert.equal(c('gov',{origin:'foreign',pub:'yes',trigger:'2000'}).status,'review'));
 test('foreign remuneration special check',()=>assert.equal(c('rem',{origin:'foreign',pub:'yes',trigger:'2000'}).status,'review'));
 test('foreign bad date rejected',()=>assert.throws(()=>c('literary',{...uk,foreignEnd:'2040-02-31'})));
+const C=require('../countries.js');
+test('country coverage, unique ISO codes, numeric source-linked rules',()=>{assert.equal(C.list.length,250);assert.equal(new Set(C.list.map(x=>x[0])).size,250);assert.equal(C.ruleCount,205);assert.equal(C.primaryCount,64);for(const [code] of C.list){const rule=C.rule(code);if(rule){assert(rule.years>=25&&rule.years<=100);assert(rule.source.startsWith('https://'));}}});
+for(const [country,term] of [['GB',70],['SG',70],['ID',70],['JP',70],['AU',70],['CA',70],['IN',60],['CN',50],['TH',50],['MY',50],['MX',100],['DE',70],['KW',50],['TL',50],['RW',50],['BR',70]])test('country general estimate '+country,()=>{const r=c('literary',{...uk,country,foreignBasis:'unknown',foreignEnd:''});assert.equal(r.foreignRule.years,term);assert.equal(r.foreignEnd,(2000+term)+'-12-31');assert.equal(r.foreignComparison,'2050-12-31');assert.equal(r.end,null);assert(r.foreignAuto);assert.equal(r.status,'review');});
+test('automatic estimate still conditional even if sole Regulations selected',()=>{const r=c('literary',{...uk,country:'GB',foreignEnd:''});assert.equal(r.end,null);assert.equal(r.foreignComparison,'2050-12-31')});
+test('manual date overrides automatic lookup',()=>{const r=c('literary',{...uk,country:'GB',foreignEnd:'2040-06-30'});assert.equal(r.end,'2040-06-30');assert(!r.foreignAuto)});
+test('US modern creation year',()=>assert.equal(c('literary',{...uk,country:'US',foreignEnd:'',foreignCreated:'1980'}).foreignEnd,'2070-12-31'));
+test('US no creation date means no estimate',()=>assert.equal(c('literary',{...uk,country:'US',foreignEnd:''}).foreignEnd,null));
+test('US old creation year means no estimate',()=>assert.equal(c('literary',{...uk,country:'US',foreignEnd:'',foreignCreated:'1977'}).foreignEnd,null));
+test('historical term needs review',()=>assert.equal(c('literary',{...uk,country:'GB',foreignEnd:'',death:'1980-01-01'}).foreignEnd,null));
+test('unknown country manual only',()=>assert.equal(c('literary',{...uk,country:'SO',foreignEnd:''}).foreignEnd,null));
+test('no foreign auto for posthumous',()=>assert.equal(c('literary',{...uk,country:'GB',foreignEnd:'',pub:'after',published:'2010'}).foreignEnd,null));
+test('no foreign auto for photograph',()=>assert.equal(c('art',{...uk,country:'GB',foreignEnd:'',artType:'photo'}).foreignEnd,null));
+test('no foreign auto for sound recording',()=>assert.equal(c('sound',{...uk,country:'GB',foreignEnd:'',pub:'yes',trigger:'2000'}).foreignEnd,null));
+test('no auto for independent Act basis',()=>assert.equal(c('literary',{...uk,country:'GB',foreignEnd:'',foreignBasis:'direct'}).end,'2050-12-31'));
+test('secondary source expressly provisional',()=>{const r=c('literary',{...uk,country:'BR',foreignEnd:''});assert(!r.foreignRule.primary);assert(r.warnings.some(x=>x[0].includes('not independently verified')))});
+test('joint country estimate uses last author',()=>{const r=c('literary',{...uk,country:'GB',foreignEnd:'',joint:'yes',authorMode:'last',lastAlive:'dead',lastDeath:'2005-01-01'});assert.equal(r.foreignEnd,'2075-12-31');assert.equal(r.foreignComparison,'2055-12-31')});
 console.log(`${n} engine tests passed`);
 
 
