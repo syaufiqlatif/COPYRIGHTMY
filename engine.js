@@ -16,17 +16,24 @@ function calculate(k,v,asof){
  // Resolve the last surviving joint author from every author's details.
  let joint=k==='joint'||v.joint==='yes', authorCount=null;
  if(v.joint==='yes' && (known.includes(k)||k==='post'||(k==='anon'&&v.identity==='known'))){
-  authorCount=Number(v.authorCount);
-  if(!Number.isInteger(authorCount)||authorCount<2||authorCount>10)fail('Choose between 2 and 10 joint authors.','Pilih antara 2 hingga 10 pengarang bersama.');
-  const authors=Array.from({length:authorCount},(_,i)=>({alive:v['alive'+(i?i+1:'')],death:v['death'+(i?i+1:'')]}));
-  for(const a of authors){
-   if(!['dead','alive','unknown'].includes(a.alive))fail('Select the status of every author.','Pilih status setiap pengarang.');
-   if(a.alive==='dead'&&(!validDate(a.death)||a.death>asof))fail('Enter a valid death date for every deceased author, no later than the date you are checking.','Masukkan tarikh kematian yang sah bagi setiap pengarang yang meninggal dunia, tidak melebihi tarikh semakan.');
+  const shortcut=v.authorMode==='last';
+  authorCount=v.authorCount==null||v.authorCount===''?null:Number(v.authorCount);
+  if((authorCount!==null&&(!Number.isInteger(authorCount)||authorCount<2||authorCount>100))||(!shortcut&&authorCount===null))fail('Choose a valid number of joint authors (2–100), or use the last-author option if the number is unknown.','Pilih bilangan pengarang bersama yang sah (2–100), atau gunakan pilihan pengarang terakhir jika bilangannya tidak diketahui.');
+  if(shortcut){
+   if(!['dead','alive','unknown'].includes(v.lastAlive))fail('Select the status of the last surviving author.','Pilih status pengarang terakhir.');
+   if(v.lastAlive==='dead'&&(!validDate(v.lastDeath)||v.lastDeath>asof))fail('Enter a valid last author death date no later than the date you are checking.','Masukkan tarikh kematian pengarang terakhir yang sah, tidak melebihi tarikh semakan.');
+   v={...v,alive:v.lastAlive,death:v.lastDeath};
+  }else{
+   const authors=Array.from({length:authorCount},(_,i)=>({alive:v['alive'+(i?i+1:'')],death:v['death'+(i?i+1:'')]}));
+   for(const a of authors){
+    if(!['dead','alive','unknown'].includes(a.alive))fail('Select the status of every author.','Pilih status setiap pengarang.');
+    if(a.alive==='dead'&&(!validDate(a.death)||a.death>asof))fail('Enter a valid death date for every deceased author, no later than the date you are checking.','Masukkan tarikh kematian yang sah bagi setiap pengarang yang meninggal dunia, tidak melebihi tarikh semakan.');
+   }
+   v={...v,alive:authors.some(a=>a.alive==='alive')?'alive':authors.some(a=>a.alive==='unknown')?'unknown':'dead',death:authors.filter(a=>a.alive==='dead').map(a=>a.death).sort().pop()};
   }
-  v={...v,alive:authors.some(a=>a.alive==='alive')?'alive':authors.some(a=>a.alive==='unknown')?'unknown':'dead',death:authors.filter(a=>a.alive==='dead').map(a=>a.death).sort().pop()};
  }
  const jointRef=joint?' + 17(4)':'';
- const base={k,asof,joint,authorCount,artType:k==='art'?(v.artType||'general'):null,section:'',year:null,start:null,end:null,after:null,formula:null,reason:msg('',''),warnings:[],status:'pending'};let r=base;
+ const base={k,asof,joint,authorCount,authorMode:joint&&v.authorMode==='last'?'last':null,artType:k==='art'?(v.artType||'general'):null,section:'',year:null,start:null,end:null,after:null,formula:null,reason:msg('',''),warnings:[],status:'pending'};let r=base;
  const pending=(section,reason,status='pending')=>({...r,section,reason,status});
  const calendar=(section,year,reason)=>({...r,section,year,start:`${yearstr(year+1)}-01-01`,end:`${yearstr(year+50)}-12-31`,after:`${yearstr(year+51)}-01-01`,formula:msg(`${year} → 1 January ${year+1} → 50 years → 31 December ${year+50}`,`${year} → 1 Januari ${year+1} → 50 tahun → 31 Disember ${year+50}`),reason,status:asof<=`${yearstr(year+50)}-12-31`?'within':'expired',warnings:[...r.warnings,...(year===max?[msg('Make sure the event had already happened on the date you are checking.','Pastikan peristiwa telah berlaku pada tarikh semakan.')]:[])]});
  const hist=()=>r.warnings.push(msg('For older works, earlier copyright laws may give a different result. Check whether the work was still protected when the law changed.','Bagi karya lama, undang-undang hak cipta terdahulu mungkin memberikan keputusan berbeza. Semak sama ada karya masih dilindungi apabila undang-undang berubah.'));
@@ -67,5 +74,6 @@ function calculate(k,v,asof){
 }
 const api={names,known,artTypes,photoNote,calculate,validDate,anniversary};if(typeof module==='object')module.exports=api;else root.CopyrightEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
+
 
 
