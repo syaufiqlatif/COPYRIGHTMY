@@ -1,11 +1,11 @@
 # CopyrightMY
-Malaysian Copyright Duration Calculator | Version 4.1
+Malaysian Copyright Duration Calculator | Version 4.2
 
 Concept and legal framework: Dr. Mohd Syaufiq Abdul Latif.
 Independent educational and research project; not legal advice and not an official service or endorsement of any organisation.
 
 ## Use the calculator
-Open the deployed website in a normal browser with JavaScript enabled. Choose one of 12 work/right or special-case choices, enter the requested dates or years, leave the status-check date at today or change it to another date, and press Calculate. For literary, musical or artistic works (including photographs), select Yes if there are joint authors and enter the details for each (up to 10). The last surviving author determines the term. Joint authorship is a Yes/No choice rather than a standalone work category. Choose Artistic work > Photograph for photographs; artistic subtypes are grouped under artistic works. The calculator counts the 50-year period from 1 January of the next year, with an explanation of the Berne Convention approach for section 17(1). The result shows an estimated term, provision, formula, explanation and cautions. BM/EN changes the language; the theme button toggles light/dark. Use Copy, Export TXT, or Print / PDF. The app runs locally without external scripts, server storage, or API keys.
+Open the deployed website in a normal browser with JavaScript enabled. Choose one of 11 work/right or special-case choices, enter the requested dates or years, leave the status-check date at today or change it to another date, and press Calculate. For literary, musical or artistic works (including photographs), select Yes if there are joint authors and enter the details for each (up to 10). The last surviving author determines the term. Joint authorship is a Yes/No choice rather than a standalone work category. Posthumous publication is covered by the publication question under literary, musical or artistic works; select First published after death to calculate under s 17(2). Choose Artistic work > Photograph for photographs; artistic subtypes are grouped under artistic works. The calculator counts the 50-year period from 1 January of the next year, with an explanation of the Berne Convention approach for section 17(1). The result shows an estimated term, provision, formula, explanation and cautions. BM/EN changes the language; the theme button toggles light/dark. Use Copy, Export TXT, or Print / PDF. The app runs locally without external scripts, server storage, or API keys.
 
 ## Publish on GitHub Pages
 1. Sign in at https://github.com/new and create a **public** repository named `copyrightmy` (add README to initialise the main branch if desired).
