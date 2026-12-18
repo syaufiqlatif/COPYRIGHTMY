@@ -2,6 +2,14 @@
 const E=CopyrightEngine,C=CopyrightCountries,$=id=>document.getElementById(id);let lang=0,last=null;const T=(a,b)=>[a,b][lang];
 const dictionary={title:['Malaysian Copyright Duration Calculator','Kalkulator Tempoh Hak Cipta Malaysia'],subtitle:['Estimate the duration of a specific right under sections 17–23B.','Anggar tempoh sesuatu hak di bawah seksyen 17–23B.'],credit:['Concept and legal framework','Konsep dan kerangka perundangan'],step1:['Calculation details','Butiran pengiraan'],calcType:['Choose how to calculate','Pilih kaedah pengiraan'],scopeWork:['By category of work','Mengikut kategori karya'],scopeRight:['By category of right / special case','Mengikut kategori hak / kes khas'],asof:['Check copyright status on','Semak status hak cipta pada'],datehelp:['Today is selected automatically. Change it only if you want to check protection on another date.','Tarikh hari ini dipilih secara automatik. Ubah hanya jika anda ingin menyemak perlindungan pada tarikh lain.'],historic:['Results check the duration of the selected right, not ownership or permission to use the work.','Keputusan menyemak tempoh hak yang dipilih, bukan pemilikan atau kebenaran menggunakan karya.'],calc:['Calculate','Kira'],example:['Example','Contoh'],reset:['Reset','Set semula'],step2:['Your calculation','Pengiraan anda'],empty:['Choose a category, enter the relevant facts, then calculate.','Pilih kategori, masukkan fakta berkaitan dan tekan Kira.'],status:['Estimated copyright status','Anggaran status hak cipta'],method:['Calculation and legal explanation','Pengiraan dan penjelasan undang-undang'],copy:['Copy','Salin'],export:['Export TXT','Eksport TXT'],print:['Print / PDF','Cetak / PDF'],basis:['Legal basis and limitations','Asas dan batasan undang-undang'],disclaimer:['Independent educational and research tool. It is not legal advice or endorsed by any organisation. Results assume the selected right qualifies and subsists; expiry of one right does not clear other rights.','Alat pendidikan dan penyelidikan bebas. Bukan nasihat undang-undang atau pengendorsan mana-mana organisasi. Keputusan mengandaikan hak tersebut layak dan wujud; tamat satu hak tidak menamatkan hak lain.'],version:['Consolidated text as at 30 June 2022 (AGC updated text, not an authenticated reprint).','Teks dikemas kini setakat 30 Jun 2022 (teks AGC, bukan cetakan semula sahih).'],limits:['Read legal assumptions','Baca andaian undang-undang'],limittext:['Check sections 3, 4, 7–11, 13B, 16A–16B, 25–25A and savings/transitional provisions, foreign-work rules and subsequent amendments. Section 21 is deleted. Historical works may be governed by earlier rules. For section 17(1), this tool uses the calendar-year convention from Berne Convention Article 7(5); the Malaysian section itself states 50 years after death without expressly specifying 1 January. The exact legal expiry may need confirmation, especially in the final year. The older-work note is a precaution, not an expiry rule. Official legislative and judicial texts may be excluded. Section 23A is not resolved automatically when performance and sound fixation years differ. No personal information is uploaded.','Semak seksyen 3, 4, 7–11, 13B, 16A–16B, 25–25A serta peruntukan kecualian/peralihan, karya asing dan pindaan kemudian. Seksyen 21 dimansuhkan. Karya lama mungkin tertakluk kepada peraturan terdahulu. Bagi seksyen 17(1), kalkulator menggunakan kaedah tahun kalendar menurut Perkara 7(5) Konvensyen Berne; seksyen Malaysia itu sendiri menyatakan 50 tahun selepas kematian tanpa menetapkan 1 Januari secara nyata. Tarikh tamat undang-undang mungkin perlu disahkan, khususnya pada tahun terakhir. Nota karya lama ialah langkah berjaga-jaga, bukan kaedah tamat tempoh. Teks rasmi perundangan dan kehakiman mungkin dikecualikan. Seksyen 23A tidak diputuskan secara automatik apabila tahun persembahan dan penetapan bunyi berbeza. Tiada maklumat peribadi dimuat naik.'],footer:['Runs locally in your browser, with no external scripts or API keys.','Berfungsi dalam pelayar anda tanpa skrip luar atau kunci API.']};
 Object.assign(dictionary,{
+ reportTitle:['Copyright status report','Laporan status hak cipta'],
+ reportSubtitle:['Malaysia · Independent copyright duration assessment','Malaysia · Penilaian tempoh hak cipta bebas'],
+ reportStatus:['Your estimated copyright status','Anggaran status hak cipta anda'],
+ reportDetails:['Assessment details','Butiran penilaian'],
+ reportWarning:['Important notes','Nota penting'],
+ reportDisclaimer:['Independent estimate only. Not an official certificate of copyright, proof of ownership or legal advice. Assumes that the selected right qualifies and subsists; expiry of one right does not clear other rights.','Anggaran bebas sahaja. Bukan sijil rasmi hak cipta, bukti pemilikan atau nasihat undang-undang. Mengandaikan hak yang dipilih layak dan wujud; tamat satu hak tidak menamatkan hak lain.'],
+ reportSources:['Legal references:','Rujukan undang-undang:'],
+ reportPrint:['Print / Save PDF','Cetak / Simpan PDF'],
  originLabel:['Is this a Malaysian or foreign work?','Adakah ini karya Malaysia atau karya asing?'],
  originMY:['Malaysian work','Karya Malaysia'],originForeign:['Foreign work','Karya asing'],originUnknown:['Not sure','Tidak pasti'],
  originMYExample:['Example: a book by a Malaysian author, first published in Malaysia.','Contoh: buku oleh pengarang Malaysia, pertama kali diterbitkan di Malaysia.'],
@@ -138,7 +146,7 @@ function renderForeign(v={}){
  renderDetails(v);
 }
 
-function clear(){last=null;$('result').hidden=true;$('empty').hidden=false;$('error').textContent='';$('notice').textContent=''}
+function clear(){last=null;$('result').hidden=true;$('output-heading').hidden=false;$('empty').hidden=false;$('error').textContent='';$('notice').textContent=''}
 function render(v={}){const k=$('kind').value, f=$('fields');f.replaceChildren();
  const field=(id,a,b,opts,optional=false,type='number')=>{const label=document.createElement('label');label.htmlFor=id;label.textContent=T(a,b);let el=document.createElement(opts?'select':'input');el.id=id;if(opts){for(const [val,en,bm] of opts){let o=document.createElement('option');o.value=val;o.textContent=T(en,bm);el.append(o)}}else{el.type=type;el.required=!optional;if(type==='number'){el.min='1';el.max='9999';el.step='1';el.placeholder='2000'}}if(v[id]!=null)el.value=v[id];f.append(label,el);return el.value};
  const authorStatus=(i=1,multi=false)=>field('alive'+(i===1?'':i),multi?'Author '+i+' — status':'Author status',multi?'Pengarang '+i+' — status':'Status pengarang',[['dead','Deceased','Meninggal dunia'],['alive','Alive','Masih hidup'],['unknown','Unknown','Tidak diketahui']]);
@@ -193,15 +201,27 @@ function render(v={}){const k=$('kind').value, f=$('fields');f.replaceChildren()
 const statuses={within:['Still within the protection period','Masih dalam tempoh perlindungan'],expired:['Estimated protection period has ended','Anggaran tempoh perlindungan telah tamat'],alive:['Author still alive — no fixed expiry','Pengarang masih hidup — tiada tarikh tamat tetap'],pending:['Expiry not determinable','Tamat tempoh tidak dapat ditentukan'],review:['Legal review required','Semakan undang-undang diperlukan']};
 const fmt=s=>new Date(s+'T12:00:00').toLocaleDateString(lang?'ms-MY':'en-GB',{day:'numeric',month:'long',year:'numeric'});
 function show(r){
- last=r;$('empty').hidden=true;$('result').hidden=false;$('status').textContent=r.foreignComparison&&!r.end?(r.asof>r.foreignComparison?T('Estimated expired — conditional','Anggaran tamat — bersyarat'):T('Estimated still protected — conditional','Anggaran masih dilindungi — bersyarat')):statuses[r.status][lang];
- $('expiry').textContent=r.end?T('Estimated last day of protection: ','Anggaran hari terakhir perlindungan: ')+fmt(r.end):r.foreignComparison?T('Estimated Malaysian expiry (conditional): ','Anggaran tamat Malaysia (bersyarat): ')+fmt(r.foreignComparison):r.origin&&r.domesticEnd?T('Malaysian Act-based reference only: ','Rujukan berdasarkan Akta Malaysia sahaja: ')+fmt(r.domesticEnd):'';
+ last=r;$('output-heading').hidden=true;$('empty').hidden=true;$('result').hidden=false;
+ const conditional=!!(r.foreignComparison&&!r.end);
+ $('status').textContent=conditional?(r.asof>r.foreignComparison?T('Estimated expired — conditional','Anggaran tamat — bersyarat'):T('Estimated still protected — conditional','Anggaran masih dilindungi — bersyarat')):statuses[r.status][lang];
+ const tone=conditional||r.status==='review'?'limited':r.status==='expired'?'expired':r.status==='pending'?'neutral':'positive';
+ $('status-panel').dataset.tone=tone;
+ $('report-asof').textContent=T('Status checked on ','Status disemak pada ')+fmt(r.asof);
+ $('status-symbol').textContent=tone==='positive'?'✓':tone==='expired'?'×':tone==='limited'?'!':'?';
+ const displayedDate=r.end||r.foreignComparison||(r.origin&&r.domesticEnd)||null;
+ const label=r.end?T('Estimated last day of protection','Anggaran hari terakhir perlindungan'):r.foreignComparison?T('Estimated Malaysian expiry (conditional)','Anggaran tamat Malaysia (bersyarat)'):displayedDate?T('Malaysian Act-based reference only','Rujukan berdasarkan Akta Malaysia sahaja'):T('Estimated expiry date','Anggaran tarikh tamat');
+ $('expiry-label').textContent=label;
+ $('expiry-date').textContent=displayedDate?fmt(displayedDate):r.status==='alive'?T('No fixed expiry yet','Belum ada tarikh tamat tetap'):T('Not determined','Belum dapat ditentukan');
+ $('expiry').dataset.noDate=String(!displayedDate);
+ $('report-foreign-source').hidden=!r.origin;
  $('facts').replaceChildren();
  const add=(label,value)=>{if(value==null||value==='')return;let dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;$('facts').append(dt,dd)};
  add(T('Category','Kategori'),E.names[r.k][lang]);
  if(r.artType&&r.artType!=='general')add(T('Type of artistic work','Jenis karya seni'),E.artTypes[r.artType][lang]);
  if(r.artType==='photo')add(T('Classification / authorship','Pengelasan / kepengarangan'),T('Sections 3 and 7(1)(c)','Seksyen 3 dan 7(1)(c)'));
  if(r.joint){add(T('Joint authorship','Pengarang bersama'),r.authorCount?T(r.authorCount+' authors',r.authorCount+' pengarang'):T('Yes — number unknown','Ya — bilangan tidak diketahui'));if(r.authorMode==='last')add(T('Author details','Butiran pengarang'),T('Last surviving author only','Pengarang terakhir sahaja'));}
- if(r.origin){add(T('Work origin','Asal karya'),r.origin==='foreign'?T('Foreign work','Karya asing'):T('Not sure','Tidak pasti'));if(r.country)add(T('Country','Negara'),C.countryName(r.countryCode||r.country,lang?'ms':'en'));}
+ add(T('Work origin','Asal karya'),r.origin==='foreign'?T('Foreign work','Karya asing'):r.origin==='unknown'?T('Not sure','Tidak pasti'):T('Malaysian work','Karya Malaysia'));
+ if(r.origin&&r.country)add(T('Country','Negara'),C.countryName(r.countryCode||r.country,lang?'ms':'en'));
  add(T('Legal provision','Peruntukan undang-undang'),T('Section ','Seksyen ')+r.section);
  if(r.regulation)add(T('Foreign duration rule','Peraturan tempoh asing'),T('Regulation ','Peraturan ')+r.regulation);
  if(r.origin&&r.domesticEnd)add(T('Malaysian Act-based estimate','Anggaran berdasarkan Akta Malaysia'),fmt(r.domesticEnd));
@@ -213,18 +233,18 @@ function show(r){
  if(r.foreignEnd)add(r.foreignAuto?T('Foreign estimated last day','Anggaran hari terakhir asing'):T('Foreign last day (entered)','Hari terakhir asing (dimasukkan)'),fmt(r.foreignEnd));
  if(r.foreignComparison&&!r.end)add(T('Conditional earlier date if Regulation 5 applies','Tarikh lebih awal bersyarat jika Peraturan 5 terpakai'),fmt(r.foreignComparison));
  if(r.upperBound&&!r.domesticEnd)add(T('Latest possible date (conditional)','Tarikh maksimum (bersyarat)'),fmt(r.upperBound));
- add(T('Status checked on','Status disemak pada'),fmt(r.asof));
+
  if(r.year!==null){
   add(T('Relevant year','Tahun berkaitan'),String(r.year));
   add(r.origin?T('Malaysia: 50-year count begins','Malaysia: pengiraan 50 tahun bermula'):T('50-year count begins','Pengiraan 50 tahun bermula'),fmt(r.start));
   add(r.origin?T('Malaysia: statutory period counted','Malaysia: tempoh statut dikira'):T('Duration counted','Tempoh dikira'),T('50 calendar years','50 tahun kalendar'));
-  if(r.end){add(T('Estimated last day of protection','Anggaran hari terakhir perlindungan'),fmt(r.end));add(T('After expiry (this right only)','Selepas tamat (hak ini sahaja)'),fmt(r.after));}
+  if(r.end)add(T('After expiry (this right only)','Selepas tamat (hak ini sahaja)'),fmt(r.after));
  }else if(r.formula)add(T('Calculation','Pengiraan'),r.formula[lang]);
  $('reason').textContent=r.reason[lang]+(r.comparisonReason?' '+r.comparisonReason[lang]:'');
- $('warning').hidden=!r.warnings.length;$('warning').replaceChildren();for(const w of r.warnings){const p=document.createElement('p');p.textContent=w[lang];$('warning').append(p);}
+ $('warning').hidden=!r.warnings.length;$('warning-notes').replaceChildren();for(const w of r.warnings){const p=document.createElement('p');p.textContent=w[lang];$('warning-notes').append(p);}
  $('notice').textContent='';
 }
-function submit(e){e?.preventDefault();clear();try{show(E.calculate($('kind').value,values(),$('asof').value))}catch(e){try{$('error').textContent=JSON.parse(e.message)[lang]}catch{$('error').textContent=T('Check your entries.','Semak maklumat anda.')}}}
+function submit(e){e?.preventDefault();clear();try{show(E.calculate($('kind').value,values(),$('asof').value));requestAnimationFrame(()=>{const box=$('report-card').getBoundingClientRect();if(box.top<0||box.top>window.innerHeight-140)$('output').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}catch(e){try{$('error').textContent=JSON.parse(e.message)[lang]}catch{$('error').textContent=T('Check your entries.','Semak maklumat anda.')}}}
 function translate(){const v=values();document.documentElement.lang=lang?'ms':'en';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=dictionary[e.dataset.t][lang]);populateKinds($('kind').value);$('lang').textContent=lang?'EN':'BM';renderForeign(v);render(v);if(last)show(last)}
 const changeCategory=()=>{const v=foreignValues();renderForeign({country:v.country});render();clear()};
 document.querySelectorAll('input[name=origin]').forEach(el=>el.addEventListener('change',()=>{renderForeign();clear()}));
@@ -238,7 +258,7 @@ function malaysianExample(){setOrigin('my');$('scope-work').checked=true;populat
 $('malaysian-example').onclick=malaysianExample;
 $('example').onclick=()=>{if(getOrigin()==='foreign'){foreignExample();return;}setOrigin('my');$('scope-work').checked=true;populateKinds('film');$('asof').value=today();renderForeign();render({pub:'yes',trigger:'2000'});submit()};
 $('lang').onclick=()=>{lang=1-lang;translate()};$('theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';$('theme').setAttribute('aria-pressed',String(d.dataset.theme==='dark'))};
-const report=()=>['CopyrightMY — Dr. Mohd Syaufiq Abdul Latif',E.names[last.k][lang],$('status').textContent,$('expiry').textContent,Array.from($('facts').children).map(e=>e.textContent).join('\n'),$('reason').textContent,$('warning').textContent,dictionary.disclaimer[lang],'https://www.myipo.gov.my/copyright-act/',last.origin?'https://www.myipo.gov.my/wp-content/uploads/2025/02/P.U.A-314-90-COPYRIGHT-APPLICATION-TO-OTHER-COUNTRIES-REGULATIONS-1990.pdf':'',last.foreignRule?.source].filter(Boolean).join('\n\n');
+const report=()=>['CopyrightMY — Dr. Mohd Syaufiq Abdul Latif',dictionary.reportTitle[lang],E.names[last.k][lang],$('status').textContent,$('report-asof').textContent,$('expiry-label').textContent+': '+$('expiry-date').textContent,Array.from($('facts').children).map(e=>e.textContent).join('\n'),$('reason').textContent,$('warning-notes').textContent,dictionary.reportDisclaimer[lang],dictionary.disclaimer[lang],'https://www.myipo.gov.my/copyright-act/',last.origin?'https://www.myipo.gov.my/wp-content/uploads/2025/02/P.U.A-314-90-COPYRIGHT-APPLICATION-TO-OTHER-COUNTRIES-REGULATIONS-1990.pdf':'',last.foreignRule?.source].filter(Boolean).join('\n\n');
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('notice').textContent=T('Copied.','Disalin.')}catch{const a=document.createElement('textarea');a.value=report();document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(ok){a.remove();$('notice').textContent=T('Copied.','Disalin.')}else{$('notice').textContent=T('Select and copy the text below.','Pilih dan salin teks di bawah.');a.remove();$('notice').append(a)}}};$('export').onclick=()=>{const u=URL.createObjectURL(new Blob([report()],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='CopyrightMY-assessment.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};$('print').onclick=()=>window.print();$('asof').value=today();populateKinds();renderForeign();render();
 })();
 
