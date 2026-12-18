@@ -7,15 +7,40 @@ const pad=n=>String(n).padStart(2,'0');const yearstr=n=>String(n).padStart(4,'0'
 function anniversary(s){const [y,m,d]=s.split('-').map(Number),t=y+50;return `${yearstr(t)}-${pad(m)}-${pad(Math.min(d,new Date(Date.UTC(t,m,0)).getUTCDate()))}`}
 function calculate(k,v,asof){
  const fail=(a,b)=>{throw new Error(JSON.stringify(msg(a,b)))};
- if(!names[k]||!validDate(asof))fail('Select a category and valid assessment date.','Pilih kategori dan tarikh penilaian yang sah.');
- const max=+asof.slice(0,4);const y=(key,optional=false)=>{const a=v[key];if((a==null||a==='')&&optional)return null;if(!/^\d{1,4}$/.test(String(a))||+a<1||+a>max)fail('Enter valid event years no later than the assessment year.','Masukkan tahun peristiwa yang sah, tidak melebihi tahun penilaian.');return +a};
- const base={k,asof,section:'',end:null,after:null,formula:null,reason:msg('',''),warnings:[],status:'pending'};let r=base;
+ if(!names[k]||!validDate(asof))fail('Select a category and a valid status-check date.','Pilih kategori dan tarikh semakan status yang sah.');
+ const max=+asof.slice(0,4);const y=(key,optional=false)=>{const a=v[key];if((a==null||a==='')&&optional)return null;if(!/^\d{1,4}$/.test(String(a))||+a<1||+a>max)fail('Enter valid event years no later than the year you are checking.','Masukkan tahun peristiwa yang sah, tidak melebihi tahun semakan.');return +a};
+ // Resolve the last surviving joint author from every author's details.
+ let joint=k==='joint'||v.joint==='yes', authorCount=null;
+ if(v.joint==='yes' && (known.includes(k)||k==='post'||(k==='anon'&&v.identity==='known'))){
+  authorCount=Number(v.authorCount);
+  if(!Number.isInteger(authorCount)||authorCount<2||authorCount>10)fail('Choose between 2 and 10 joint authors.','Pilih antara 2 hingga 10 pengarang bersama.');
+  const authors=Array.from({length:authorCount},(_,i)=>({alive:v['alive'+(i?i+1:'')],death:v['death'+(i?i+1:'')]}));
+  for(const a of authors){
+   if(!['dead','alive','unknown'].includes(a.alive))fail('Select the status of every author.','Pilih status setiap pengarang.');
+   if(a.alive==='dead'&&(!validDate(a.death)||a.death>asof))fail('Enter a valid death date for every deceased author, no later than the date you are checking.','Masukkan tarikh kematian yang sah bagi setiap pengarang yang meninggal dunia, tidak melebihi tarikh semakan.');
+  }
+  v={...v,alive:authors.some(a=>a.alive==='alive')?'alive':authors.some(a=>a.alive==='unknown')?'unknown':'dead',death:authors.filter(a=>a.alive==='dead').map(a=>a.death).sort().pop()};
+ }
+ const jointRef=joint?' + 17(4)':'';
+ const base={k,asof,joint,authorCount,section:'',year:null,start:null,end:null,after:null,formula:null,reason:msg('',''),warnings:[],status:'pending'};let r=base;
  const pending=(section,reason,status='pending')=>({...r,section,reason,status});
- const calendar=(section,year,reason)=>({...r,section,end:`${yearstr(year+50)}-12-31`,after:`${yearstr(year+51)}-01-01`,formula:msg(`${year} → 1 January ${year+1} → 50 years → 31 December ${year+50}`,`${year} → 1 Januari ${year+1} → 50 tahun → 31 Disember ${year+50}`),reason,status:asof<=`${yearstr(year+50)}-12-31`?'within':'expired',warnings:[...r.warnings,...(year===max?[msg('Confirm the event occurred by the assessment date.','Sahkan peristiwa telah berlaku pada tarikh penilaian.')]:[])]});
- const hist=()=>r.warnings.push(msg('Historical/transitional rules may change this result; check the law in force and whether rights ever subsisted.','Peruntukan sejarah/peralihan mungkin mengubah keputusan ini; semak undang-undang yang berkuat kuasa dan kewujudan hak.'));
- const life=(section)=>{if(v.alive==='alive')return pending(section,msg('The author is alive; the post-death period has not started.','Pengarang masih hidup; tempoh selepas kematian belum bermula.'),'alive');if(v.alive!=='dead')return pending(section,msg('The author’s death date is not known.','Tarikh kematian pengarang tidak diketahui.'));if(!validDate(v.death)||v.death>asof)fail('Enter a valid death date no later than assessment.','Masukkan tarikh kematian sah yang tidak melebihi tarikh penilaian.');if(+v.death.slice(0,4)<2000)hist();const end=anniversary(v.death);r.warnings.push(msg('Anniversary estimate only: confirm exact expiry boundary, including leap-day cases, and any applicable interpretive rules.','Anggaran ulang tahun sahaja: sahkan sempadan tamat tempoh, termasuk kes 29 Februari, dan kaedah tafsiran.'));return {...r,section,end,formula:msg(`${v.death} + 50 years = ${end}`,`${v.death} + 50 tahun = ${end}`),status:asof===end?'review':asof<end?'within':'expired',reason:msg('Life of the author plus 50 years after death; for joint authorship, use the last surviving author.','Sepanjang hayat pengarang dan 50 tahun selepas kematian; bagi karya bersama, gunakan pengarang terakhir yang meninggal dunia.')};};
+ const calendar=(section,year,reason)=>({...r,section,year,start:`${yearstr(year+1)}-01-01`,end:`${yearstr(year+50)}-12-31`,after:`${yearstr(year+51)}-01-01`,formula:msg(`${year} → 1 January ${year+1} → 50 years → 31 December ${year+50}`,`${year} → 1 Januari ${year+1} → 50 tahun → 31 Disember ${year+50}`),reason,status:asof<=`${yearstr(year+50)}-12-31`?'within':'expired',warnings:[...r.warnings,...(year===max?[msg('Make sure the event had already happened on the date you are checking.','Pastikan peristiwa telah berlaku pada tarikh semakan.')]:[])]});
+ const hist=()=>r.warnings.push(msg('For older works, earlier copyright laws may give a different result. Check whether the work was still protected when the law changed.','Bagi karya lama, undang-undang hak cipta terdahulu mungkin memberikan keputusan berbeza. Semak sama ada karya masih dilindungi apabila undang-undang berubah.'));
+ const life=(section)=>{
+  if(v.alive==='alive')return pending(section,joint?msg('At least one joint author is still alive. The 50-year period starts counting after the last surviving author dies.','Sekurang-kurangnya seorang pengarang bersama masih hidup. Tempoh 50 tahun dikira selepas pengarang terakhir meninggal dunia.'):msg('The author is still alive. There is no fixed expiry date yet.','Pengarang masih hidup. Tarikh tamat belum dapat ditentukan.'),'alive');
+  if(v.alive!=='dead')return pending(section,msg('The death date of the author (or last surviving joint author) is not known.','Tarikh kematian pengarang (atau pengarang bersama terakhir) tidak diketahui.'));
+  if(!validDate(v.death)||v.death>asof)fail('Enter a valid death date no later than the date you are checking.','Masukkan tarikh kematian sah yang tidak melebihi tarikh semakan.');
+  const year=+v.death.slice(0,4);if(year<2000)hist();
+  // Berne Art. 7(5) calendar-year convention, not express wording in s.17(1).
+  r.warnings.push(msg('Section 17(1) says 50 years after death. This calculator counts from 1 January of the next year, following Article 7(5) of the Berne Convention.','Seksyen 17(1) menetapkan 50 tahun selepas kematian. Kalkulator ini mengira dari 1 Januari tahun berikutnya, menurut Perkara 7(5) Konvensyen Berne.'));
+  const result=calendar(section,year,joint?msg('Use the death year of the last surviving joint author. Count 50 full calendar years from the next 1 January.','Gunakan tahun kematian pengarang bersama terakhir. Kira 50 tahun kalendar penuh dari 1 Januari tahun berikutnya.'):msg('Copyright lasts for the author’s lifetime plus 50 years. Count the 50 years from 1 January after the year of death.','Hak cipta berlangsung sepanjang hayat pengarang dan 50 tahun selepas kematian. Kira 50 tahun dari 1 Januari selepas tahun kematian.'));
+  if(asof>=anniversary(v.death)&&asof<=result.end){result.status='review';result.warnings.push(msg('The date you are checking falls between the 50th anniversary of death and the end of that year. Confirm the legal expiry before using the work.','Tarikh semakan berada antara ulang tahun kematian ke-50 dan akhir tahun tersebut. Sahkan tarikh tamat undang-undang sebelum menggunakan karya.'));}
+  return result;
+ };
+
  if(known.includes(k)||k==='post'){
-  const joint=k==='joint'?' + 17(4)':'';if(k==='photo')r.warnings.push(msg('For photographs, the statutory author is the person who arranged the taking of the photograph (s 3). Check historical rules.','Bagi fotograf, pengarang statutori ialah orang yang mengurus pengambilan fotograf (s 3). Semak peraturan sejarah.'));
+  const joint=jointRef;if(k==='photo')r.warnings.push(msg('For photographs, the statutory author is the person who arranged the taking of the photograph (s 3). Check historical rules.','Bagi fotograf, pengarang statutori ialah orang yang mengurus pengambilan fotograf (s 3). Semak peraturan sejarah.'));
+  if(k==='post'&&v.alive&&v.alive!=='dead')return pending('17(2)'+joint,msg('This rule applies after the author (or last surviving joint author) dies.','Kaedah ini terpakai selepas pengarang (atau pengarang bersama terakhir) meninggal dunia.'));
   if(k!=='post'&&v.alive!=='dead')return life('17(1)'+joint);
   if(k!=='post'&&v.pub==='before')return life('17(1)'+joint);
   if(v.pub==='unknown')return pending('17'+joint,msg('Establish whether first publication occurred before death.','Tentukan sama ada penerbitan pertama berlaku sebelum kematian.'));
@@ -23,7 +48,7 @@ function calculate(k,v,asof){
   if(!validDate(v.death)||v.death>asof)fail('Enter the author’s valid death date.','Masukkan tarikh kematian pengarang yang sah.');const p=y('published');if(p<+v.death.slice(0,4))fail('Publication year cannot precede death for this rule.','Tahun penerbitan tidak boleh mendahului kematian bagi kaedah ini.');if(p===+v.death.slice(0,4))r.warnings.push(msg('Confirm actual publication occurred after death.','Sahkan penerbitan sebenar berlaku selepas kematian.'));if(p<2000||+v.death.slice(0,4)<2000)hist();return calendar('17(2)'+joint,p,msg('First posthumous publication determines the term.','Penerbitan pertama selepas kematian menentukan tempoh.'));
  }
  if(k==='anon'){
-  if(v.identity==='known')return life('17(3) proviso / 17(1)');if(v.pub==='no')return pending('17(3)',msg('This subsection concerns anonymously or pseudonymously published works; no such publication established.','Subseksyen ini berkaitan karya yang diterbitkan tanpa nama atau nama samaran; penerbitan belum ditentukan.'));
+  if(v.identity==='known')return life('17(3) proviso / 17(1)'+jointRef);if(v.pub==='no')return pending('17(3)',msg('This subsection concerns anonymously or pseudonymously published works; no such publication established.','Subseksyen ini berkaitan karya yang diterbitkan tanpa nama atau nama samaran; penerbitan belum ditentukan.'));
   const p=y('published'),m=y('made'),a=y('available',true);if(p<m||(a!==null&&a<m))fail('Publication or public availability cannot precede creation.','Penerbitan atau penyediaan kepada orang awam tidak boleh mendahului penciptaan.');if(Math.min(p,m,a??p)<2000)hist();r.warnings.push(msg('Recalculate if author becomes known. If any event is unknown, the result is provisional.','Kira semula jika identiti pengarang diketahui. Jika peristiwa tidak diketahui, keputusan adalah sementara.'));return calendar('17(3)',Math.max(p,m,a??0),msg('Use the latest applicable year of creation, first publication or first public availability.','Gunakan tahun terkemudian antara penciptaan, penerbitan pertama atau penyediaan pertama kepada orang awam.'));
  }
  if(k==='perform'){
@@ -38,3 +63,4 @@ function calculate(k,v,asof){
 }
 const api={names,known,calculate,validDate,anniversary};if(typeof module==='object')module.exports=api;else root.CopyrightEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
+
