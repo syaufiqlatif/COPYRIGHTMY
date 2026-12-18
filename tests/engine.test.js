@@ -45,6 +45,23 @@ test('joint shortcut missing death',()=>assert.throws(()=>c('literary',{joint:'y
 test('joint shortcut posthumous',()=>assert.equal(c('literary',{joint:'yes',authorCount:'',authorMode:'last',lastAlive:'dead',lastDeath:'2000-01-01',pub:'after',published:'2010'}).end,'2060-12-31'));
 test('joint all 12 authors',()=>{const v={joint:'yes',authorCount:'12',pub:'before'};for(let i=1;i<=12;i++){v['alive'+(i===1?'':i)]='dead';v['death'+(i===1?'':i)]=(1980+i)+'-01-01';}assert.equal(c('literary',v).end,'2042-12-31');});
 test('joint invalid count',()=>assert.throws(()=>c('literary',{...authors,authorCount:'101'})));
+const uk={origin:'foreign',country:'United Kingdom',foreignBasis:'only',foreignEnd:'2070-12-31',alive:'dead',death:'2000-06-01',pub:'before'};
+test('foreign longer term capped',()=>{const r=c('literary',uk);assert.equal(r.end,'2050-12-31');assert.equal(r.domesticEnd,'2050-12-31');assert.equal(r.foreignEnd,'2070-12-31');assert.equal(r.regulation,'5(1)–(2)');assert.equal(r.after,'2051-01-01');});
+test('foreign earlier precise date',()=>{const r=c('literary',{...uk,foreignEnd:'2040-06-30'},'2040-07-01');assert.equal(r.end,'2040-06-30');assert.equal(r.after,'2040-07-01');assert.equal(r.status,'expired');});
+test('foreign earlier date boundary',()=>assert.equal(c('literary',{...uk,foreignEnd:'2040-06-30'},'2040-06-30').status,'within'));
+test('foreign same date',()=>assert.equal(c('literary',{...uk,foreignEnd:'2050-12-31'}).end,'2050-12-31'));
+test('foreign date unknown maximum only',()=>{const r=c('literary',{...uk,foreignEnd:''});assert.equal(r.end,null);assert.equal(r.upperBound,'2050-12-31');assert.equal(r.status,'review');});
+test('foreign basis unknown conditional earlier date',()=>{const r=c('literary',{...uk,foreignBasis:'unknown',foreignEnd:'2040-12-31'});assert.equal(r.end,null);assert.equal(r.foreignComparison,'2040-12-31');assert.equal(r.status,'review');});
+test('foreign independent basis no automatic cap',()=>{const r=c('literary',{...uk,foreignBasis:'direct',foreignEnd:'2040-12-31'});assert.equal(r.end,'2050-12-31');assert.equal(r.regulation,undefined);});
+test('unknown origin no definitive expiry',()=>{const r=c('literary',{...uk,origin:'unknown'});assert.equal(r.end,null);assert.equal(r.domesticEnd,'2050-12-31');assert.equal(r.status,'review');});
+test('foreign Malaysian author alive',()=>{const r=c('literary',{...uk,alive:'alive'});assert.equal(r.end,null);assert.equal(r.upperBound,'2070-12-31');assert.equal(r.status,'review');});
+test('foreign broadcast schedule 2',()=>{const r=c('broadcast',{origin:'foreign',foreignBasis:'only',foreignEnd:'2040-12-31',trigger:'2000'});assert.equal(r.end,'2040-12-31');assert(r.warnings.some(w=>w[0].includes('Schedule 2')));});
+test('foreign recording schedule 1',()=>{const r=c('sound',{origin:'foreign',foreignBasis:'only',foreignEnd:'2040-12-31',pub:'yes',trigger:'2000'});assert(r.warnings.some(w=>w[0].includes('Schedule 1')));});
+test('foreign edition schedule 3',()=>{const r=c('edition',{origin:'foreign',foreignBasis:'only',foreignEnd:'2040-12-31',trigger:'2000'});assert(r.warnings.some(w=>w[0].includes('United Kingdom')));});
+test('foreign performer no automatic cap',()=>{const r=c('perform',{origin:'foreign',foreignBasis:'only',foreignEnd:'2040-12-31',given:'2000'});assert.equal(r.end,null);assert.equal(r.domesticEnd,'2050-12-31');assert.equal(r.regulation,undefined);});
+test('foreign government special check',()=>assert.equal(c('gov',{origin:'foreign',pub:'yes',trigger:'2000'}).status,'review'));
+test('foreign remuneration special check',()=>assert.equal(c('rem',{origin:'foreign',pub:'yes',trigger:'2000'}).status,'review'));
+test('foreign bad date rejected',()=>assert.throws(()=>c('literary',{...uk,foreignEnd:'2040-02-31'})));
 console.log(`${n} engine tests passed`);
 
 
