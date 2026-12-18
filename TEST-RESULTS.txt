@@ -56,7 +56,14 @@ PASS invalid artistic subtype
 PASS literary posthumous publication via normal category
 PASS music posthumous publication via normal category
 PASS art posthumous publication via normal category
-58 engine tests passed
+PASS joint shortcut last known death
+PASS joint shortcut unknown count
+PASS joint shortcut still alive
+PASS joint shortcut unknown status
+PASS joint shortcut missing death
+PASS joint shortcut posthumous
+PASS joint all 12 authors
+PASS joint invalid count
+66 engine tests passed
 
-JavaScript syntax and Python browser-test syntax: PASS.
-Browser regression cases now cover the two selection modes, seven work choices, four rights/special-case choices, translation, mode change, reset/example and prior features. Local Chromium unavailable, so full responsive browser checks were not run locally. Physical mobile devices not retested.
+JavaScript and Python syntax checks passed. Local Chromium launcher exists but its executable is missing; browser regression suite could not run locally. Live site smoke testing to be performed after deployment. Physical mobile devices not retested.
