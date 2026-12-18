@@ -41,7 +41,7 @@ let countryOutside=null;
 function renderForeign(v={}){
  if(countryOutside){document.removeEventListener('pointerdown',countryOutside);countryOutside=null;}
  const f=$('foreign-fields'),origin=getOrigin(),k=$('kind').value;
- const wasOpen=f.querySelector('details')?.open||false;f.replaceChildren();
+ const wasOpen=f.querySelector('details')?.open||false,legalWasInitiallyOpen=f.querySelector('#foreign-legal')?.open||false;f.replaceChildren();
  const note=(a,b,parent=f)=>{const el=document.createElement('p');el.className='hint';el.textContent=T(a,b);parent.append(el);return el};
  const field=(id,a,b,opts,type='text',parent=f)=>{
   const label=document.createElement('label');label.htmlFor=id;label.textContent=T(a,b);const el=document.createElement(opts?'select':'input');el.id=id;
@@ -102,6 +102,7 @@ function renderForeign(v={}){
  countryOutside=e=>{if(!picker.contains(e.target))closeList();};
  document.addEventListener('pointerdown',countryOutside);
  function renderDetails(d,open=wasOpen){
+  const legalWasOpen=dependent.querySelector('#foreign-legal')?.open??legalWasInitiallyOpen;
   dependent.replaceChildren();v=d;
   const selected=d.country;
  const rule=C.rule(selected);
@@ -112,21 +113,24 @@ function renderForeign(v={}){
   const info=document.createElement('span');info.textContent=rule.primary?T('General rule · exceptions may apply','Kaedah umum · pengecualian mungkin terpakai'):T('Indicative reference · national law needs confirmation','Rujukan indikatif · undang-undang negara perlu disahkan');
   const a=document.createElement('a');a.href=rule.source;a.target='_blank';a.rel='noopener';a.textContent=rule.primary?T('Legal source','Sumber undang-undang'):T('Comparison source','Sumber perbandingan');
   summary.append(strong,info,a);dependent.append(summary);
- }else if(selected){const n=note('No reliable general term confirmed yet. You may enter a verified date in Advanced options.','Tempoh umum belum disahkan. Anda boleh memasukkan tarikh yang disahkan dalam Pilihan lanjutan.',dependent);const a=document.createElement('a');a.href='https://www.wipo.int/wipolex/en/';a.target='_blank';a.rel='noopener';a.textContent=' WIPO Lex';n.append(a);}
+ }else if(selected){const n=note('We do not have a confirmed term for this country. Enter a known expiry date below if you have one.','Tempoh negara ini belum disahkan. Masukkan tarikh tamat yang diketahui di bawah jika ada.',dependent);const a=document.createElement('a');a.href='https://www.wipo.int/wipolex/en/';a.target='_blank';a.rel='noopener';a.textContent=' WIPO Lex';n.append(a);}
  if(!E.foreignEligible.includes(k)){
   note('This special right needs a separate legal check.','Hak khas ini memerlukan semakan undang-undang berasingan.',dependent);
  }else{
   if(selected==='US')field('foreignCreated','Year work was created (if known)','Tahun karya dicipta (jika diketahui)',null,'number',dependent);
-  note('We will compare the country and Malaysian terms where the work fits the general rule.','Kami akan membandingkan tempoh negara dan Malaysia jika karya memenuhi kaedah umum.',dependent);
+  note('We will estimate the expiry in Malaysia using this country’s term, if available.','Kami akan menganggarkan tamat tempoh di Malaysia menggunakan tempoh negara ini, jika tersedia.',dependent);
   const details=document.createElement('details'),summary=document.createElement('summary');details.id='foreign-advanced';details.open=open;
-  summary.textContent=T('Advanced options (optional)','Pilihan lanjutan (pilihan)');details.append(summary);dependent.append(details);
-  note('Usually use the country of first publication. Other rules apply to simultaneous publication, unpublished works and certain rights (Regulations 2–4).','Lazimnya gunakan negara penerbitan pertama. Kaedah lain terpakai bagi penerbitan serentak, karya belum diterbitkan dan hak tertentu (Peraturan 2–4).',details);
-  const basis=field('foreignBasis','Does the work qualify directly under Malaysian law?','Adakah karya layak secara langsung di bawah undang-undang Malaysia?',[['unknown','Not sure (default)','Tidak pasti (lalai)'],['only','No — only under foreign-work Regulations','Tidak — hanya di bawah Peraturan karya asing'],['direct','Yes — qualifies directly under the Act','Ya — layak secara langsung di bawah Akta']],'text',details);
-  note('The shorter term rule (Regulation 5) only applies if protection is solely under the foreign-work Regulations.','Kaedah tempoh lebih pendek (Peraturan 5) hanya terpakai jika perlindungan semata-mata di bawah Peraturan karya asing.',details);
-  if(basis!=='direct'){
-   field('foreignEnd','Verified foreign expiry date (optional)','Tarikh tamat asing disahkan (pilihan)',null,'date',details);
-   note('Leave blank to use the automatic estimate if available.','Biarkan kosong untuk menggunakan anggaran automatik jika tersedia.',details);
-  }
+  summary.textContent=T('Optional details — skip if unsure','Butiran pilihan — langkau jika tidak pasti');details.append(summary);dependent.append(details);
+  note('You can skip this section and calculate.','Anda boleh langkau bahagian ini dan terus mengira.',details);
+  if(d.foreignBasis!=='direct'){
+   field('foreignEnd','Foreign copyright expiry date (if known)','Tarikh tamat hak cipta di luar negara (jika diketahui)',null,'date',details);
+   note('Already know the last protected day in that country? Enter it here. Otherwise leave blank.','Sudah tahu hari terakhir perlindungan di negara itu? Masukkan di sini. Jika tidak, biarkan kosong.',details);
+  }else note('The Malaysian term will be used because you selected direct protection.','Tempoh Malaysia akan digunakan kerana anda memilih perlindungan secara langsung.',details);
+  const legal=document.createElement('details'),legalSummary=document.createElement('summary');legal.id='foreign-legal';legal.className='legal-details';legal.open=legalWasOpen;legalSummary.textContent=T('Legal basis (optional, for legal users)','Asas undang-undang (pilihan, untuk pengguna undang-undang)');legal.append(legalSummary);details.append(legal);
+  note('If unsure, leave the answer as Not sure.','Jika tidak pasti, kekalkan jawapan Tidak pasti.',legal);
+  field('foreignBasis','Does the work qualify directly under Act 332?','Adakah karya layak secara langsung di bawah Akta 332?',[['unknown','Not sure','Tidak pasti'],['direct','Yes — directly under the Act','Ya — secara langsung di bawah Akta'],['only','No — only under the foreign-work rules','Tidak — hanya di bawah peraturan karya asing']],'text',legal);
+  note('Regulation 5 uses the shorter term only when protection exists solely under the foreign-work rules. Confirm this before selecting No.','Peraturan 5 menggunakan tempoh yang lebih pendek hanya jika perlindungan wujud semata-mata di bawah peraturan karya asing. Sahkan sebelum memilih Tidak.',legal);
+  note('The country of first publication is often the country of origin. Special cases are covered by Regulations 2–4.','Negara penerbitan pertama lazimnya ialah negara asal. Kes khas tertakluk kepada Peraturan 2–4.',legal);
  }
  dependent.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>{const d=foreignValues();renderDetails(d,true);clear();}));
  dependent.querySelectorAll('input').forEach(el=>el.addEventListener('input',clear));
