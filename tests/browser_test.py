@@ -6,7 +6,7 @@ with sync_playwright() as p:
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=4.9"></script><script src="engine.js?v=4.9"></script><script src="app.js?v=4.9"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
+  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=5.0"></script><script src="engine.js?v=5.0"></script><script src="app.js?v=5.0"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
   assert page.locator('#scope-work').is_checked()
   assert page.locator('#kind option').count()==7
   assert not page.locator('#kind option[value=gov]').count()
@@ -20,9 +20,30 @@ with sync_playwright() as p:
     assert 'Kategori hak atau kes khas' in page.locator('#kind-label').inner_text()
     page.click('#lang')
    page.select_option('#kind',k)
-   for el in page.locator('#fields input:not([type=radio]):not([type=hidden])').all():
+   for el in page.locator('#fields input:not([type=radio]):not([type=hidden]):visible').all():
     id=el.get_attribute('id'); typ=el.get_attribute('type'); el.fill('1980-01-01' if typ=='date' else ('1990' if id=='published' else '1980'))
    page.locator('button[type=submit]').click();assert page.locator('#result').is_visible(),(width,k,page.locator('#error').inner_text());assert '2030' in page.locator('#result').inner_text() or '2040' in page.locator('#result').inner_text(),k
+  page.check('#scope-right')
+  page.select_option('#kind','anon')
+  assert 'real identity' in page.locator('label[for=identity]').inner_text()
+  assert not page.locator('#made').is_visible()
+  page.fill('#published','1990')
+  page.locator('#anon-dates > summary').click()
+  page.fill('#made','2000')
+  assert 'published in 1990 but created in 2000' in page.locator('#anon-date-alert').inner_text()
+  page.locator('button[type=submit]').click()
+  assert 'work must be created before' in page.locator('#error').inner_text()
+  page.fill('#published','2000')
+  page.fill('#made','1990')
+  assert not page.locator('#anon-date-alert').is_visible()
+  page.locator('button[type=submit]').click()
+  assert '31 December 2050' in page.locator('#expiry').inner_text()
+  page.fill('#made','')
+  page.locator('button[type=submit]').click()
+  assert '31 December 2050' in page.locator('#expiry').inner_text()
+  page.click('#example')
+  assert page.locator('#kind').input_value()=='anon'
+  assert '31 December 2055' in page.locator('#expiry').inner_text()
   page.check('#scope-work')
   assert page.locator('#kind option').count()==7
   assert not page.locator('#kind option[value=photo]').count()
