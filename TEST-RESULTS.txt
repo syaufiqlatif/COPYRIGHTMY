@@ -112,4 +112,4 @@ PASS secondary source expressly provisional
 PASS joint country estimate uses last author
 112 engine tests passed
 
-UI update v4.7: origin radio-card buttons and explanations, one country combobox with prefix suggestions and keyboard support. Browser test script updated. Local Chromium executable unavailable; live browser smoke test follows publication. No physical iPhone Safari testing.
+UI update v4.7.1: origin radio-card buttons and explanations, one country combobox with prefix suggestions and keyboard support. Browser test script updated. Local Chromium executable unavailable; live browser v4.7 smoke test confirmed one-tap selection, keyboard selection, both examples, and bilingual controls. First-letter matching refined to use the active display language in v4.7.1. No physical iPhone Safari testing.
