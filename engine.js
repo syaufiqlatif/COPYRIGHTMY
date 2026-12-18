@@ -1,4 +1,5 @@
 (function(root){'use strict';
+const C=typeof module==='object'?require('./countries.js'):root.CopyrightCountries;
 const msg=(en,bm)=>[en,bm];
 const names={literary:msg('Literary work','Karya sastera'),music:msg('Musical work','Karya muzik'),art:msg('Artistic work','Karya seni'),photo:msg('Photograph','Fotograf'),joint:msg('Joint authorship','Karya pengarang bersama'),anon:msg('Anonymous / pseudonymous work','Karya tanpa nama / nama samaran'),post:msg('Posthumous work','Karya selepas kematian'),edition:msg('Published edition','Edisi diterbitkan'),sound:msg('Sound recording','Rakaman bunyi'),broadcast:msg('Broadcast','Siaran'),film:msg('Film','Filem'),gov:msg('Government / qualifying body work','Karya Kerajaan / badan yang layak'),perform:msg('Performers’ rights','Hak pelaku'),rem:msg('Equitable remuneration','Saraan saksama')};
 const known=['literary','music','art','photo','joint'];
@@ -73,7 +74,7 @@ function calculateDomestic(k,v,asof){
  return calendar(section,t,k==='broadcast'?msg('First broadcast year.','Tahun siaran pertama.'):['sound','rem'].includes(k)&&v.pub==='no'?msg('Fixation year applies while unpublished.','Tahun penetapan terpakai jika belum diterbitkan.'):msg('First publication year determines the calendar-year term.','Tahun penerbitan pertama menentukan tempoh tahun kalendar.'));
 }
 // A foreign term is compared only when the work subsists in Malaysia solely via the 1990 Regulations.
-// All foreign dates are user-verified last days of protection, not automatically inferred from nationality.
+// An automatic country estimate is always provisional, not a verified foreign expiry.
 const foreignEligible=['literary','music','art','joint','post','anon','film','sound','broadcast','edition'];
 function nextDay(s){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().split('T')[0];}
 function calculate(k,v,asof){
@@ -82,7 +83,7 @@ function calculate(k,v,asof){
  if(origin==='my')return r;
  const fail=(a,b)=>{throw new Error(JSON.stringify(msg(a,b)))};
  if(!['foreign','unknown'].includes(origin))fail('Select a valid work origin.','Pilih asal karya yang sah.');
- const f={...r,origin,country:(v.country||'').trim().slice(0,120),domesticEnd:r.end,foreignEnd:null,foreignBasis:v.foreignBasis||'unknown',foreignComparison:null,upperBound:null,warnings:[...r.warnings]};
+ const f={...r,origin,country:C.countryName(v.country).slice(0,120),countryCode:C.codeFor(v.country),foreignRule:C.rule(v.country),foreignAuto:false,domesticEnd:r.end,foreignEnd:null,foreignBasis:v.foreignBasis||'unknown',foreignComparison:null,upperBound:null,warnings:[...r.warnings]};
  const caution=(a,b)=>f.warnings.push(msg(a,b));
  const provisional=()=>({...f,status:'review',end:null,after:null,upperBound:r.end});
  if(origin==='unknown'){
@@ -101,9 +102,21 @@ function calculate(k,v,asof){
   caution('You indicated independent qualification under the Act. Regulation 5 is not automatically applied because it concerns rights subsisting solely through the 1990 Regulations. Confirm the qualification route.','Anda menyatakan kelayakan bebas di bawah Akta. Peraturan 5 tidak digunakan secara automatik kerana ia berkaitan hak yang wujud semata-mata melalui Peraturan 1990. Sahkan asas kelayakan.');
   return f;
  }
- const end=v.foreignEnd||'';
+ const manual=v.foreignEnd||'';
+ const auto=!manual?C.estimate(v,r):null;
+ const end=manual||auto?.end||'';
  if(end&&!validDate(end))fail('Enter a valid foreign last day of protection, or leave it blank if unknown.','Masukkan hari terakhir perlindungan asing yang sah, atau kosongkan jika tidak diketahui.');
  f.foreignEnd=end||null;
+ f.foreignAuto=!!auto;
+ if(auto){
+  f.foreignComparison=r.end?(end<r.end?end:r.end):null;
+  f.regulation='5(1)–(2) (conditional)';
+  f.comparisonReason=end<r.end?msg('The estimated country term is shorter. If Regulation 5 applies, Malaysia uses the earlier expiry.','Anggaran tempoh negara asal lebih pendek. Jika Peraturan 5 terpakai, Malaysia menggunakan tarikh tamat lebih awal.'):end>r.end?msg('A longer foreign term does not extend Malaysian copyright under Regulation 5.','Tempoh asing yang lebih panjang tidak melanjutkan hak cipta Malaysia di bawah Peraturan 5.'):msg('The two estimated dates are the same.','Kedua-dua anggaran tarikh adalah sama.');
+  caution('Automatic country estimate: assumes an ordinary individually authored work under the general rule, no special or transitional provisions, and calendar-year counting. '+(auto.primary?'See the linked official reference.':'Based on a comparative reference, not independently verified against national legislation.'),'Anggaran automatik negara: mengandaikan karya pengarang individu biasa di bawah kaedah umum, tanpa peruntukan khas atau peralihan, dan pengiraan tahun kalendar. '+(auto.primary?'Lihat rujukan rasmi yang dipautkan.':'Berdasarkan rujukan perbandingan, belum disahkan secara bebas dengan undang-undang negara.'));
+  caution('The Malaysian comparison assumes the work is protected solely through the 1990 Regulations. Check eligibility and foreign law before relying on the date.','Perbandingan Malaysia mengandaikan karya dilindungi semata-mata melalui Peraturan 1990. Semak kelayakan dan undang-undang asing sebelum bergantung pada tarikh ini.');
+  return provisional();
+ }
+ if(!end&&f.foreignRule)caution('The country’s general term is shown for reference. This work needs a separate foreign-law check (for example, special categories, historical works or missing details). Enter a verified date in Advanced options if available.','Tempoh umum negara ditunjukkan sebagai rujukan. Karya ini memerlukan semakan undang-undang asing berasingan (contohnya kategori khas, karya lama atau butiran tidak lengkap). Masukkan tarikh disahkan dalam Pilihan lanjutan jika ada.');
  if(basis==='unknown'){
   if(end&&r.end)f.foreignComparison=end<r.end?end:r.end;
   caution('Regulation 5 may apply if the work qualifies solely under the 1990 Regulations. Any comparison shown is conditional until that basis is confirmed.','Peraturan 5 mungkin terpakai jika karya layak semata-mata di bawah Peraturan 1990. Sebarang perbandingan adalah bersyarat sehingga asas itu disahkan.');
