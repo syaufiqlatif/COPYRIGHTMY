@@ -6,7 +6,7 @@ with sync_playwright() as p:
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=4.6"></script><script src="engine.js?v=4.6"></script><script src="app.js?v=4.6"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
+  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=4.7"></script><script src="engine.js?v=4.7"></script><script src="app.js?v=4.7"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
   assert page.locator('#scope-work').is_checked()
   assert page.locator('#kind option').count()==7
   assert not page.locator('#kind option[value=gov]').count()
@@ -83,13 +83,19 @@ with sync_playwright() as p:
   assert dl.value.suggested_filename=='CopyrightMY-assessment.txt';assert 'CopyrightMY' in Path(dl.value.path()).read_text()
   page.evaluate('window.print=()=>{window.printCalled=true}');page.click('#print');assert page.evaluate('window.printCalled')
   page.click('#copy');page.wait_for_timeout(200);assert page.locator('#notice').inner_text()
-  assert page.locator('#origin').input_value()=='my'
+  assert page.locator('#origin-my').is_checked()
   assert not page.locator('#foreignEnd').count()
-  page.locator('#origin-example summary').click()
+  page.click('#malaysian-example')
+  assert page.locator('#origin-my').is_checked()
+  assert '31 December 2050' in page.locator('#expiry').inner_text()
   page.click('#foreign-example')
-  assert page.locator('#origin').input_value()=='foreign'
+  assert page.locator('#origin-foreign').is_checked()
   assert page.locator('#country').input_value()=='GB'
-  assert page.locator('#country option').count()==251
+  page.click('#countrySearch')
+  assert page.locator('#country-list [role=option]').count()==251
+  page.locator('#countrySearch').press('Escape')
+  assert not page.locator('#country-list').is_visible()
+  assert not page.locator('#country').is_visible()
   assert not page.locator('#foreignEnd').is_visible()
   assert 'Life + 70 years' in page.locator('.country-term').inner_text()
   assert '31 December 2050' in page.locator('#expiry').inner_text()
@@ -110,25 +116,37 @@ with sync_playwright() as p:
   page.locator('button[type=submit]').click()
   assert 'Conditional earlier date' in page.locator('#facts').inner_text()
   page.click('#lang')
-  assert 'karya asing' in page.locator('#origin-label, label[for=origin]').inner_text().lower()
+  assert 'karya asing' in page.locator('label[for=origin-foreign]').inner_text().lower()
   assert 'bersyarat' in page.locator('#status').inner_text()
   page.click('#lang')
   page.select_option('#foreignBasis','direct')
   assert not page.locator('#foreignEnd').count()
   page.locator('button[type=submit]').click()
   assert '31 December 2050' in page.locator('#expiry').inner_text()
-  page.select_option('#country','IN')
+  page.fill('#countrySearch','Ind')
+  assert page.locator('#country-option-IN').is_visible()
+  page.click('#country-option-IN')
   assert 'Life + 60 years' in page.locator('.country-term').inner_text()
   page.locator('button[type=submit]').click()
   assert '31 December 2060' in page.locator('#facts').inner_text()
+  page.fill('#countrySearch','M')
+  assert page.locator('#country-option-MY').is_visible()
+  assert page.locator('#country-option-MT').is_visible()
+  assert not page.locator('#country-option-JP').count()
+  page.click('#country-option-MT')
+  assert page.locator('#country').input_value()=='MT'
   page.fill('#countrySearch','Japan')
-  assert page.locator('#country option[value=JP]').count()==1
-  page.select_option('#country','JP')
+  assert page.locator('#country-option-JP').is_visible()
+  page.locator('#countrySearch').press('ArrowDown')
+  page.locator('#countrySearch').press('Enter')
+  assert page.locator('#country').input_value()=='JP'
   assert 'Life + 70 years' in page.locator('.country-term').inner_text()
-  page.select_option('#origin','my')
+  page.check('#origin-unknown')
+  assert not page.locator('#country').count()
+  page.check('#origin-my')
   assert not page.locator('#country').count()
   page.check('#scope-right');page.click('button[type=reset]');page.wait_for_timeout(100);assert page.locator('#scope-work').is_checked();assert page.locator('#kind option').count()==7;assert page.locator('#result').is_hidden();page.check('#scope-right');page.click('#example');assert page.locator('#scope-work').is_checked();assert page.locator('#result').is_visible();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');assert not errors,errors
-  print(f'PASS Chromium {width}x{height}: two modes, 11 choices, photograph subtype and posthumous publication, author count (1, 2, 3, 12, unknown), last-author shortcut, foreign origin selection and shorter-term comparison, next-year expiry, status date label, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors')
+  print(f'PASS Chromium {width}x{height}: two modes, 11 choices, photograph subtype and posthumous publication, author count (1, 2, 3, 12, unknown), last-author shortcut, origin radio cards and examples, searchable country combobox with initial-letter and keyboard selection, shorter-term comparison, next-year expiry, status date label, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors')
   page.close()
  b.close()
 
