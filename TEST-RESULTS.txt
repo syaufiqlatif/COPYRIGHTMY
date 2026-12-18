@@ -112,4 +112,4 @@ PASS secondary source expressly provisional
 PASS joint country estimate uses last author
 112 engine tests passed
 
-Browser automation: local Playwright Chromium could not launch because /usr/lib/chromium/chromium is missing. The UI suite has been updated; live-browser smoke test to be performed after deployment. Physical iPhone Safari not tested.
+UI update v4.7: origin radio-card buttons and explanations, one country combobox with prefix suggestions and keyboard support. Browser test script updated. Local Chromium executable unavailable; live browser smoke test follows publication. No physical iPhone Safari testing.
