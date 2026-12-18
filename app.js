@@ -3,10 +3,14 @@ const E=CopyrightEngine,C=CopyrightCountries,$=id=>document.getElementById(id);l
 const dictionary={title:['Malaysian Copyright Duration Calculator','Kalkulator Tempoh Hak Cipta Malaysia'],subtitle:['Estimate the duration of a specific right under sections 17–23B.','Anggar tempoh sesuatu hak di bawah seksyen 17–23B.'],credit:['Concept and legal framework','Konsep dan kerangka perundangan'],step1:['Calculation details','Butiran pengiraan'],calcType:['Choose how to calculate','Pilih kaedah pengiraan'],scopeWork:['By category of work','Mengikut kategori karya'],scopeRight:['By category of right / special case','Mengikut kategori hak / kes khas'],asof:['Check copyright status on','Semak status hak cipta pada'],datehelp:['Today is selected automatically. Change it only if you want to check protection on another date.','Tarikh hari ini dipilih secara automatik. Ubah hanya jika anda ingin menyemak perlindungan pada tarikh lain.'],historic:['Results check the duration of the selected right, not ownership or permission to use the work.','Keputusan menyemak tempoh hak yang dipilih, bukan pemilikan atau kebenaran menggunakan karya.'],calc:['Calculate','Kira'],example:['Example','Contoh'],reset:['Reset','Set semula'],step2:['Your calculation','Pengiraan anda'],empty:['Choose a category, enter the relevant facts, then calculate.','Pilih kategori, masukkan fakta berkaitan dan tekan Kira.'],status:['Estimated copyright status','Anggaran status hak cipta'],method:['Calculation and legal explanation','Pengiraan dan penjelasan undang-undang'],copy:['Copy','Salin'],export:['Export TXT','Eksport TXT'],print:['Print / PDF','Cetak / PDF'],basis:['Legal basis and limitations','Asas dan batasan undang-undang'],disclaimer:['Independent educational and research tool. It is not legal advice or endorsed by any organisation. Results assume the selected right qualifies and subsists; expiry of one right does not clear other rights.','Alat pendidikan dan penyelidikan bebas. Bukan nasihat undang-undang atau pengendorsan mana-mana organisasi. Keputusan mengandaikan hak tersebut layak dan wujud; tamat satu hak tidak menamatkan hak lain.'],version:['Consolidated text as at 30 June 2022 (AGC updated text, not an authenticated reprint).','Teks dikemas kini setakat 30 Jun 2022 (teks AGC, bukan cetakan semula sahih).'],limits:['Read legal assumptions','Baca andaian undang-undang'],limittext:['Check sections 3, 4, 7–11, 13B, 16A–16B, 25–25A and savings/transitional provisions, foreign-work rules and subsequent amendments. Section 21 is deleted. Historical works may be governed by earlier rules. For section 17(1), this tool uses the calendar-year convention from Berne Convention Article 7(5); the Malaysian section itself states 50 years after death without expressly specifying 1 January. The exact legal expiry may need confirmation, especially in the final year. The older-work note is a precaution, not an expiry rule. Official legislative and judicial texts may be excluded. Section 23A is not resolved automatically when performance and sound fixation years differ. No personal information is uploaded.','Semak seksyen 3, 4, 7–11, 13B, 16A–16B, 25–25A serta peruntukan kecualian/peralihan, karya asing dan pindaan kemudian. Seksyen 21 dimansuhkan. Karya lama mungkin tertakluk kepada peraturan terdahulu. Bagi seksyen 17(1), kalkulator menggunakan kaedah tahun kalendar menurut Perkara 7(5) Konvensyen Berne; seksyen Malaysia itu sendiri menyatakan 50 tahun selepas kematian tanpa menetapkan 1 Januari secara nyata. Tarikh tamat undang-undang mungkin perlu disahkan, khususnya pada tahun terakhir. Nota karya lama ialah langkah berjaga-jaga, bukan kaedah tamat tempoh. Teks rasmi perundangan dan kehakiman mungkin dikecualikan. Seksyen 23A tidak diputuskan secara automatik apabila tahun persembahan dan penetapan bunyi berbeza. Tiada maklumat peribadi dimuat naik.'],footer:['Runs locally in your browser, with no external scripts or API keys.','Berfungsi dalam pelayar anda tanpa skrip luar atau kunci API.']};
 Object.assign(dictionary,{
  originLabel:['Is this a Malaysian or foreign work?','Adakah ini karya Malaysia atau karya asing?'],
- originMY:['Malaysian work (default)','Karya Malaysia (lalai)'],originForeign:['Foreign work','Karya asing'],originUnknown:['Not sure','Tidak pasti'],
+ originMY:['Malaysian work','Karya Malaysia'],originForeign:['Foreign work','Karya asing'],originUnknown:['Not sure','Tidak pasti'],
+ originMYExample:['Example: a book by a Malaysian author, first published in Malaysia.','Contoh: buku oleh pengarang Malaysia, pertama kali diterbitkan di Malaysia.'],
+ originForeignExample:['Example: a book by a British author, first published in the UK.','Contoh: buku oleh pengarang British, pertama kali diterbitkan di UK.'],
+ originUnknownExample:["Choose this if the work's origin is unclear.",'Pilih ini jika asal karya tidak jelas.'],
+ tryMYExample:['Try Malaysian example','Cuba contoh Malaysia'],
  foreignExampleTitle:['Example: a UK book (life + 70 vs life + 50)','Contoh: buku UK (hayat + 70 berbanding hayat + 50)'],
  foreignExampleText:['A UK book: author died in 2000. UK: 31 Dec 2070. Malaysia: 31 Dec 2050 if Regulation 5 applies.','Buku UK: pengarang meninggal dunia pada 2000. UK: 31 Dis 2070. Malaysia: 31 Dis 2050 jika Peraturan 5 terpakai.'],
- tryForeignExample:['Try this example','Cuba contoh ini'],
+ tryForeignExample:['Try UK example','Cuba contoh UK'],
  regLink:['Foreign-work Regulations 1990','Peraturan karya asing 1990']
 });
 const categoryGroups={
@@ -29,10 +33,14 @@ function populateKinds(preferred){
 }
 const today=()=>{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=t=>f.find(x=>x.type===t).value;return `${p('year')}-${p('month')}-${p('day')}`};
 const readFields=id=>Object.fromEntries(Array.from($(id).querySelectorAll('input:not([type=radio]), select, input[type=radio]:checked')).map(e=>[e.type==='radio'?e.name:e.id,e.value]));
-const foreignValues=()=>({origin:$('origin').value,...readFields('foreign-fields')});
+const getOrigin=()=>document.querySelector('input[name=origin]:checked')?.value||'my';
+const setOrigin=code=>{const el=$('origin-'+code);if(el)el.checked=true;};
+const foreignValues=()=>({origin:getOrigin(),...readFields('foreign-fields')});
 const values=()=>({...readFields('fields'),...foreignValues()});
+let countryOutside=null;
 function renderForeign(v={}){
- const f=$('foreign-fields'),origin=$('origin').value,k=$('kind').value;
+ if(countryOutside){document.removeEventListener('pointerdown',countryOutside);countryOutside=null;}
+ const f=$('foreign-fields'),origin=getOrigin(),k=$('kind').value;
  const wasOpen=f.querySelector('details')?.open||false;f.replaceChildren();
  const note=(a,b,parent=f)=>{const el=document.createElement('p');el.className='hint';el.textContent=T(a,b);parent.append(el);return el};
  const field=(id,a,b,opts,type='text',parent=f)=>{
@@ -45,15 +53,57 @@ function renderForeign(v={}){
  if(origin==='unknown'){note('Calculate the Malaysian term first. Confirm where the work originates before relying on it.','Kira tempoh Malaysia dahulu. Sahkan asal karya sebelum bergantung pada keputusan.');return;}
  const countries=C.list.map(([code])=>[code,C.countryName(code,'en'),C.countryName(code,'ms')]).sort((a,b)=>a[lang+1].localeCompare(b[lang+1],lang?'ms':'en'));
  v={...v,country:C.codeFor(v.country)};
- const searchLabel=document.createElement('label');searchLabel.htmlFor='countrySearch';searchLabel.textContent=T('Find a country (optional)','Cari negara (pilihan)');const search=document.createElement('input');search.id='countrySearch';search.type='search';search.placeholder=T('Type a country name…','Taip nama negara…');f.append(searchLabel,search);
- const selected=field('country','Country of origin','Negara asal',[['','Select a country / Not sure','Pilih negara / Tidak pasti'],...countries]);
- const sel=$('country');search.addEventListener('input',()=>{
-  const q=search.value.trim().toLocaleLowerCase();const current=sel.value;
-  for(const option of sel.options){option.hidden=!!q&&option.value!==current&&option.value!==''&&!option.textContent.toLocaleLowerCase().includes(q);}
-  // Rebuild so iOS native select does not retain hidden options.
-  const matches=countries.filter(([code,en,bm])=>code===current||!q||en.toLowerCase().includes(q)||bm.toLowerCase().includes(q)||code.toLowerCase()===q);
-  sel.replaceChildren();for(const [code,en,bm] of [['','Select a country / Not sure','Pilih negara / Tidak pasti'],...matches]){const o=document.createElement('option');o.value=code;o.textContent=T(en,bm);sel.append(o);}sel.value=current;
+ const picker=document.createElement('div');picker.className='country-picker';
+ const label=document.createElement('label');label.htmlFor='countrySearch';label.textContent=T('Country of origin','Negara asal');
+ const search=document.createElement('input');search.id='countrySearch';search.type='search';search.placeholder=T('Type or choose a country…','Taip atau pilih negara…');search.autocomplete='off';search.spellcheck=false;search.setAttribute('role','combobox');search.setAttribute('aria-autocomplete','list');search.setAttribute('aria-expanded','false');search.setAttribute('aria-controls','country-list');search.setAttribute('aria-describedby','country-help');
+ const codeInput=document.createElement('input');codeInput.id='country';codeInput.type='hidden';codeInput.value=v.country;
+ search.value=v.country?C.countryName(v.country,lang?'ms':'en'):'';
+ const list=document.createElement('div');list.id='country-list';list.className='country-list';list.setAttribute('role','listbox');list.setAttribute('aria-label',T('Country suggestions','Cadangan negara'));list.hidden=true;
+ const help=document.createElement('p');help.id='country-help';help.className='hint';help.textContent=T('Type the first letter, then tap a country.','Taip huruf pertama, kemudian tekan nama negara.');
+ picker.append(label,search,codeInput,list,help);f.append(picker);
+ const dependent=document.createElement('div');f.append(dependent);
+ let active=-1, matches=[], showAll=false;
+ const nameOf=row=>row[lang+1];
+ const normalize=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim();
+ const closeList=()=>{list.hidden=true;search.setAttribute('aria-expanded','false');search.removeAttribute('aria-activedescendant');active=-1;};
+ const highlight=i=>{const buttons=Array.from(list.querySelectorAll('button'));active=i;buttons.forEach((b,n)=>b.classList.toggle('active',n===i));if(i>=0&&buttons[i]){search.setAttribute('aria-activedescendant',buttons[i].id);buttons[i].scrollIntoView({block:'nearest'});}else search.removeAttribute('aria-activedescendant');};
+ function choose(code,keyboard=false){
+  const before=codeInput.value,prior=foreignValues();codeInput.value=code;search.value=code?C.countryName(code,lang?'ms':'en'):'';
+  search.setCustomValidity('');closeList();if(!keyboard)search.blur();if(code!==before){delete prior.foreignEnd;delete prior.foreignCreated;delete prior.foreignBasis;renderDetails({...prior,country:code},false);clear();}
+ }
+ function suggestions(all=false){
+  const q=all?'':normalize(search.value);
+  const prefix=row=>[row[1],row[2]].some(n=>normalize(n).startsWith(q))||normalize(row[0])===q;
+  const contains=row=>[row[1],row[2]].some(n=>normalize(n).includes(q));
+  matches=q?countries.filter(prefix):countries.slice();
+  if(q.length>1){const present=new Set(matches.map(row=>row[0]));matches.push(...countries.filter(row=>!present.has(row[0])&&contains(row)));}
+  if(!q)matches.unshift(['', 'Not sure / No country selected','Tidak pasti / Tiada negara dipilih']);
+  list.replaceChildren();active=-1;search.removeAttribute('aria-activedescendant');
+  for(const row of matches){
+   const b=document.createElement('button');b.type='button';b.id='country-option-'+(row[0]||'none');b.dataset.code=row[0];b.setAttribute('role','option');b.setAttribute('aria-selected',String(codeInput.value===row[0]));b.tabIndex=-1;b.textContent=nameOf(row);
+   b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>choose(row[0]));list.append(b);
+  }
+  if(!matches.length){const p=document.createElement('p');p.className='no-match';p.textContent=T('No matching country. Try another spelling.','Tiada negara sepadan. Cuba ejaan lain.');list.append(p);}
+  list.hidden=false;search.setAttribute('aria-expanded','true');
+ }
+ search.addEventListener('focus',()=>{showAll=!!codeInput.value;suggestions(showAll);});
+ search.addEventListener('click',()=>{if(list.hidden){showAll=!!codeInput.value;suggestions(showAll);}});
+ search.addEventListener('input',()=>{
+  if(codeInput.value){codeInput.value='';renderDetails({country:''},false);clear();}
+  search.setCustomValidity(search.value.trim()?T('Please choose a country from the suggestions, or clear the field.','Sila pilih negara daripada cadangan, atau kosongkan medan.'): '');
+  showAll=false;suggestions();
  });
+ search.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(list.hidden)suggestions(!!codeInput.value);if(matches.length)highlight(e.key==='ArrowDown'?Math.min(active+1,matches.length-1):active<0?matches.length-1:Math.max(0,active-1));}
+  else if(e.key==='Enter'&&!list.hidden){e.preventDefault();if(active>=0)choose(matches[active][0],true);else if(matches.length&&search.value.trim()&&!showAll)choose(matches[0][0],true);else closeList();}
+  else if(e.key==='Escape'){e.preventDefault();closeList();}
+  else if(e.key==='Tab')closeList();
+ });
+ countryOutside=e=>{if(!picker.contains(e.target))closeList();};
+ document.addEventListener('pointerdown',countryOutside);
+ function renderDetails(d,open=wasOpen){
+  dependent.replaceChildren();v=d;
+  const selected=d.country;
  const rule=C.rule(selected);
  if(rule){
   const summary=document.createElement('div');summary.className='country-term';
@@ -61,15 +111,15 @@ function renderForeign(v={}){
   strong.textContent=T('General term: Life + '+rule.years+' years','Tempoh umum: Hayat + '+rule.years+' tahun');
   const info=document.createElement('span');info.textContent=rule.primary?T('General rule · exceptions may apply','Kaedah umum · pengecualian mungkin terpakai'):T('Indicative reference · national law needs confirmation','Rujukan indikatif · undang-undang negara perlu disahkan');
   const a=document.createElement('a');a.href=rule.source;a.target='_blank';a.rel='noopener';a.textContent=rule.primary?T('Legal source','Sumber undang-undang'):T('Comparison source','Sumber perbandingan');
-  summary.append(strong,info,a);f.append(summary);
- }else if(selected){const n=note('No reliable general term confirmed yet. You may enter a verified date in Advanced options.','Tempoh umum belum disahkan. Anda boleh memasukkan tarikh yang disahkan dalam Pilihan lanjutan.');const a=document.createElement('a');a.href='https://www.wipo.int/wipolex/en/';a.target='_blank';a.rel='noopener';a.textContent=' WIPO Lex';n.append(a);}
+  summary.append(strong,info,a);dependent.append(summary);
+ }else if(selected){const n=note('No reliable general term confirmed yet. You may enter a verified date in Advanced options.','Tempoh umum belum disahkan. Anda boleh memasukkan tarikh yang disahkan dalam Pilihan lanjutan.',dependent);const a=document.createElement('a');a.href='https://www.wipo.int/wipolex/en/';a.target='_blank';a.rel='noopener';a.textContent=' WIPO Lex';n.append(a);}
  if(!E.foreignEligible.includes(k)){
-  note('This special right needs a separate legal check.','Hak khas ini memerlukan semakan undang-undang berasingan.');
+  note('This special right needs a separate legal check.','Hak khas ini memerlukan semakan undang-undang berasingan.',dependent);
  }else{
-  if(selected==='US')field('foreignCreated','Year work was created (if known)','Tahun karya dicipta (jika diketahui)',null,'number');
-  note('We will compare the country and Malaysian terms where the work fits the general rule.','Kami akan membandingkan tempoh negara dan Malaysia jika karya memenuhi kaedah umum.');
-  const details=document.createElement('details'),summary=document.createElement('summary');details.id='foreign-advanced';details.open=wasOpen;
-  summary.textContent=T('Advanced options (optional)','Pilihan lanjutan (pilihan)');details.append(summary);f.append(details);
+  if(selected==='US')field('foreignCreated','Year work was created (if known)','Tahun karya dicipta (jika diketahui)',null,'number',dependent);
+  note('We will compare the country and Malaysian terms where the work fits the general rule.','Kami akan membandingkan tempoh negara dan Malaysia jika karya memenuhi kaedah umum.',dependent);
+  const details=document.createElement('details'),summary=document.createElement('summary');details.id='foreign-advanced';details.open=open;
+  summary.textContent=T('Advanced options (optional)','Pilihan lanjutan (pilihan)');details.append(summary);dependent.append(details);
   note('Usually use the country of first publication. Other rules apply to simultaneous publication, unpublished works and certain rights (Regulations 2–4).','Lazimnya gunakan negara penerbitan pertama. Kaedah lain terpakai bagi penerbitan serentak, karya belum diterbitkan dan hak tertentu (Peraturan 2–4).',details);
   const basis=field('foreignBasis','Does the work qualify directly under Malaysian law?','Adakah karya layak secara langsung di bawah undang-undang Malaysia?',[['unknown','Not sure (default)','Tidak pasti (lalai)'],['only','No — only under foreign-work Regulations','Tidak — hanya di bawah Peraturan karya asing'],['direct','Yes — qualifies directly under the Act','Ya — layak secara langsung di bawah Akta']],'text',details);
   note('The shorter term rule (Regulation 5) only applies if protection is solely under the foreign-work Regulations.','Kaedah tempoh lebih pendek (Peraturan 5) hanya terpakai jika perlindungan semata-mata di bawah Peraturan karya asing.',details);
@@ -78,8 +128,10 @@ function renderForeign(v={}){
    note('Leave blank to use the automatic estimate if available.','Biarkan kosong untuk menggunakan anggaran automatik jika tersedia.',details);
   }
  }
- f.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>{const d=foreignValues();if(el.id==='country'){delete d.foreignEnd;delete d.foreignCreated;delete d.foreignBasis;}renderForeign(d);clear()}));
- f.querySelectorAll('input:not(#countrySearch)').forEach(el=>el.addEventListener('input',clear));
+ dependent.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>{const d=foreignValues();renderDetails(d,true);clear();}));
+ dependent.querySelectorAll('input').forEach(el=>el.addEventListener('input',clear));
+ }
+ renderDetails(v);
 }
 
 function clear(){last=null;$('result').hidden=true;$('empty').hidden=false;$('error').textContent='';$('notice').textContent=''}
@@ -171,14 +223,16 @@ function show(r){
 function submit(e){e?.preventDefault();clear();try{show(E.calculate($('kind').value,values(),$('asof').value))}catch(e){try{$('error').textContent=JSON.parse(e.message)[lang]}catch{$('error').textContent=T('Check your entries.','Semak maklumat anda.')}}}
 function translate(){const v=values();document.documentElement.lang=lang?'ms':'en';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=dictionary[e.dataset.t][lang]);populateKinds($('kind').value);$('lang').textContent=lang?'EN':'BM';renderForeign(v);render(v);if(last)show(last)}
 const changeCategory=()=>{const v=foreignValues();renderForeign({country:v.country});render();clear()};
-$('origin').addEventListener('change',()=>{renderForeign();clear()});
+document.querySelectorAll('input[name=origin]').forEach(el=>el.addEventListener('change',()=>{renderForeign();clear()}));
 document.querySelectorAll('input[name=scope]').forEach(el=>el.addEventListener('change',()=>{populateKinds();changeCategory()}));$('kind').addEventListener('change',changeCategory);$('asof').addEventListener('input',clear);$('form').addEventListener('submit',submit);
-$('form').addEventListener('reset',()=>setTimeout(()=>{$('origin').value='my';$('scope-work').checked=true;populateKinds('literary');$('asof').value=today();renderForeign();render();clear()},0));
+$('form').addEventListener('reset',()=>setTimeout(()=>{setOrigin('my');$('scope-work').checked=true;populateKinds('literary');$('asof').value=today();renderForeign();render();clear()},0));
 function foreignExample(){
- $('origin').value='foreign';$('scope-work').checked=true;populateKinds('literary');$('asof').value=today();renderForeign({country:'GB'});render({authorChoice:'1',alive:'dead',death:'2000-06-01',pub:'before'});submit();
+ setOrigin('foreign');$('scope-work').checked=true;populateKinds('literary');$('asof').value=today();renderForeign({country:'GB'});render({authorChoice:'1',alive:'dead',death:'2000-06-01',pub:'before'});submit();
 }
 $('foreign-example').onclick=foreignExample;
-$('example').onclick=()=>{if($('origin').value==='foreign'){foreignExample();return;}$('origin').value='my';$('scope-work').checked=true;populateKinds('film');$('asof').value=today();renderForeign();render({pub:'yes',trigger:'2000'});submit()};
+function malaysianExample(){setOrigin('my');$('scope-work').checked=true;populateKinds('literary');$('asof').value=today();renderForeign();render({authorChoice:'1',alive:'dead',death:'2000-06-01',pub:'before'});submit();}
+$('malaysian-example').onclick=malaysianExample;
+$('example').onclick=()=>{if(getOrigin()==='foreign'){foreignExample();return;}setOrigin('my');$('scope-work').checked=true;populateKinds('film');$('asof').value=today();renderForeign();render({pub:'yes',trigger:'2000'});submit()};
 $('lang').onclick=()=>{lang=1-lang;translate()};$('theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';$('theme').setAttribute('aria-pressed',String(d.dataset.theme==='dark'))};
 const report=()=>['CopyrightMY — Dr. Mohd Syaufiq Abdul Latif',E.names[last.k][lang],$('status').textContent,$('expiry').textContent,Array.from($('facts').children).map(e=>e.textContent).join('\n'),$('reason').textContent,$('warning').textContent,dictionary.disclaimer[lang],'https://www.myipo.gov.my/copyright-act/',last.origin?'https://www.myipo.gov.my/wp-content/uploads/2025/02/P.U.A-314-90-COPYRIGHT-APPLICATION-TO-OTHER-COUNTRIES-REGULATIONS-1990.pdf':'',last.foreignRule?.source].filter(Boolean).join('\n\n');
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('notice').textContent=T('Copied.','Disalin.')}catch{const a=document.createElement('textarea');a.value=report();document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(ok){a.remove();$('notice').textContent=T('Copied.','Disalin.')}else{$('notice').textContent=T('Select and copy the text below.','Pilih dan salin teks di bawah.');a.remove();$('notice').append(a)}}};$('export').onclick=()=>{const u=URL.createObjectURL(new Blob([report()],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='CopyrightMY-assessment.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};$('print').onclick=()=>window.print();$('asof').value=today();populateKinds();renderForeign();render();
