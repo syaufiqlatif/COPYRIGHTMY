@@ -1,5 +1,5 @@
 # CopyrightMY
-Malaysian Copyright Duration Calculator | Version 4.7
+Malaysian Copyright Duration Calculator | Version 4.7.1
 
 Concept and legal framework: Dr. Mohd Syaufiq Abdul Latif.
 Independent educational and research project; not legal advice and not an official service or endorsement of any organisation.
