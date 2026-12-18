@@ -6,14 +6,22 @@ with sync_playwright() as p:
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-  page.set_content((ROOT/'index.html').read_text().replace('<script src="engine.js?v=4.1"></script><script src="app.js?v=4.1"></script>', '<script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
-  for k in ['literary','music','art','anon','post','edition','sound','broadcast','film','gov','perform','rem']:
+  page.set_content((ROOT/'index.html').read_text().replace('<script src="engine.js?v=4.2"></script><script src="app.js?v=4.2"></script>', '<script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
+  for k in ['literary','music','art','anon','edition','sound','broadcast','film','gov','perform','rem']:
    page.select_option('#kind',k)
    for el in page.locator('#fields input').all():
     id=el.get_attribute('id'); typ=el.get_attribute('type'); el.fill('1980-01-01' if typ=='date' else ('1990' if id=='published' else '1980'))
    page.locator('button[type=submit]').click();assert page.locator('#result').is_visible(),(width,k,page.locator('#error').inner_text());assert '2030' in page.locator('#result').inner_text() or '2040' in page.locator('#result').inner_text(),k
   assert not page.locator('#kind option[value=photo]').count()
   assert not page.locator('#kind option[value=joint]').count()
+  assert not page.locator('#kind option[value=post]').count()
+  page.select_option('#kind','literary')
+  page.fill('#death','2000-01-01')
+  page.select_option('#pub','after')
+  page.fill('#published','2010')
+  page.locator('button[type=submit]').click()
+  assert '17(2)' in page.locator('#facts').inner_text()
+  assert '31 December 2060' in page.locator('#expiry').inner_text()
   page.select_option('#kind','art')
   page.select_option('#artType','photo')
   assert 'person who arranged' in page.locator('#fields').inner_text()
@@ -47,7 +55,7 @@ with sync_playwright() as p:
   page.evaluate('window.print=()=>{window.printCalled=true}');page.click('#print');assert page.evaluate('window.printCalled')
   page.click('#copy');page.wait_for_timeout(200);assert page.locator('#notice').inner_text()
   page.click('button[type=reset]');page.wait_for_timeout(100);assert page.locator('#result').is_hidden();page.click('#example');assert page.locator('#result').is_visible();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');assert not errors,errors
-  print(f'PASS Chromium {width}x{height}: 12 choices and photograph subtype, joint authors (yes/no and 3 authors), next-year expiry, status date label, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors')
+  print(f'PASS Chromium {width}x{height}: 11 choices, photograph subtype and posthumous publication, joint authors (yes/no and 3 authors), next-year expiry, status date label, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors')
   page.close()
  b.close()
 
