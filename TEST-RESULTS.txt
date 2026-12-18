@@ -64,6 +64,22 @@ PASS joint shortcut missing death
 PASS joint shortcut posthumous
 PASS joint all 12 authors
 PASS joint invalid count
-66 engine tests passed
+PASS foreign longer term capped
+PASS foreign earlier precise date
+PASS foreign earlier date boundary
+PASS foreign same date
+PASS foreign date unknown maximum only
+PASS foreign basis unknown conditional earlier date
+PASS foreign independent basis no automatic cap
+PASS unknown origin no definitive expiry
+PASS foreign Malaysian author alive
+PASS foreign broadcast schedule 2
+PASS foreign recording schedule 1
+PASS foreign edition schedule 3
+PASS foreign performer no automatic cap
+PASS foreign government special check
+PASS foreign remuneration special check
+PASS foreign bad date rejected
+82 engine tests passed
 
-JavaScript and Python syntax checks passed. Local Chromium launcher exists but its executable is missing; browser regression suite could not run locally. Live site smoke testing to be performed after deployment. Physical mobile devices not retested.
+JavaScript and Python syntax checks passed. Local Chromium executable was unavailable in this workspace; full responsive browser regression suite could not run locally. Live-site smoke testing after publication; physical mobile devices not retested.
