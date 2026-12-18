@@ -73,8 +73,8 @@ function renderForeign(v={}){
  }
  function suggestions(all=false){
   const q=all?'':normalize(search.value);
-  const prefix=row=>[row[1],row[2]].some(n=>normalize(n).startsWith(q))||normalize(row[0])===q;
-  const contains=row=>[row[1],row[2]].some(n=>normalize(n).includes(q));
+  const prefix=row=>normalize(nameOf(row)).startsWith(q);
+  const contains=row=>[row[1],row[2]].some(n=>normalize(n).includes(q))||normalize(row[0])===q;
   matches=q?countries.filter(prefix):countries.slice();
   if(q.length>1){const present=new Set(matches.map(row=>row[0]));matches.push(...countries.filter(row=>!present.has(row[0])&&contains(row)));}
   if(!q)matches.unshift(['', 'Not sure / No country selected','Tidak pasti / Tiada negara dipilih']);
