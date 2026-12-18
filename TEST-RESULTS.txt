@@ -80,6 +80,36 @@ PASS foreign performer no automatic cap
 PASS foreign government special check
 PASS foreign remuneration special check
 PASS foreign bad date rejected
-82 engine tests passed
+PASS country coverage, unique ISO codes, numeric source-linked rules
+PASS country general estimate GB
+PASS country general estimate SG
+PASS country general estimate ID
+PASS country general estimate JP
+PASS country general estimate AU
+PASS country general estimate CA
+PASS country general estimate IN
+PASS country general estimate CN
+PASS country general estimate TH
+PASS country general estimate MY
+PASS country general estimate MX
+PASS country general estimate DE
+PASS country general estimate KW
+PASS country general estimate TL
+PASS country general estimate RW
+PASS country general estimate BR
+PASS automatic estimate still conditional even if sole Regulations selected
+PASS manual date overrides automatic lookup
+PASS US modern creation year
+PASS US no creation date means no estimate
+PASS US old creation year means no estimate
+PASS historical term needs review
+PASS unknown country manual only
+PASS no foreign auto for posthumous
+PASS no foreign auto for photograph
+PASS no foreign auto for sound recording
+PASS no auto for independent Act basis
+PASS secondary source expressly provisional
+PASS joint country estimate uses last author
+112 engine tests passed
 
-JavaScript and Python syntax checks passed. Local Chromium executable was unavailable in this workspace; full responsive browser regression suite could not run locally. Live-site smoke testing after publication; physical mobile devices not retested.
+Browser automation: local Playwright Chromium could not launch because /usr/lib/chromium/chromium is missing. The UI suite has been updated; live-browser smoke test to be performed after deployment. Physical iPhone Safari not tested.
