@@ -6,7 +6,7 @@ with sync_playwright() as p:
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=5.0"></script><script src="engine.js?v=5.0"></script><script src="app.js?v=5.0"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
+  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=5.0"></script><script src="engine.js?v=5.0"></script><script src="report.js?v=5.0"></script><script src="app.js?v=5.0"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'report.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
   assert page.locator('#scope-work').is_checked()
   assert page.locator('#kind option').count()==7
   assert not page.locator('#kind option[value=gov]').count()
@@ -101,7 +101,7 @@ with sync_playwright() as p:
   assert page.locator('label[for=asof]').inner_text()=='Check copyright status on'
   page.click('#lang');assert 'Kalkulator' in page.locator('h1').inner_text();assert page.locator('#result').is_visible();page.click('#theme');assert page.locator('html').get_attribute('data-theme')=='dark';page.click('#lang');page.click('#theme');
   with page.expect_download() as dl: page.click('#export')
-  assert dl.value.suggested_filename=='CopyrightMY-assessment.txt';assert 'CopyrightMY' in Path(dl.value.path()).read_text()
+  assert dl.value.suggested_filename=='CopyrightMY-assessment.txt';assert 'CopyrightMY' in Path(dl.value.path()).read_text();assert 'Legal provision:' in Path(dl.value.path()).read_text();assert 'Berne Convention' in page.locator('.report-sources').inner_text();assert 'wipo.int' in Path(dl.value.path()).read_text()
   page.evaluate('window.print=()=>{window.printCalled=true}');page.click('#print');assert page.evaluate('window.printCalled')
   page.click('#copy');page.wait_for_timeout(200);assert page.locator('#notice').inner_text()
   assert page.locator('#origin-my').is_checked()

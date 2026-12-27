@@ -286,8 +286,34 @@ function malaysianExample(){setOrigin('my');$('scope-work').checked=true;populat
 $('malaysian-example').onclick=malaysianExample;
 $('example').onclick=()=>{if($('kind').value==='anon'){$('asof').value=today();render({identity:'unknown',pub:'yes',published:'2005',made:'2001'});submit();return;}if(getOrigin()==='foreign'){foreignExample();return;}setOrigin('my');$('scope-work').checked=true;populateKinds('film');$('asof').value=today();renderForeign();render({pub:'yes',trigger:'2000'});submit()};
 $('lang').onclick=()=>{lang=1-lang;translate()};$('theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';$('theme').setAttribute('aria-pressed',String(d.dataset.theme==='dark'))};
-const report=()=>['CopyrightMY — Dr. Mohd Syaufiq Abdul Latif',dictionary.reportTitle[lang],E.names[last.k][lang],$('status').textContent,$('report-asof').textContent,$('expiry-label').textContent+': '+$('expiry-date').textContent,Array.from($('facts').children).map(e=>e.textContent).join('\n'),$('reason').textContent,$('warning-notes').textContent,dictionary.reportDisclaimer[lang],dictionary.disclaimer[lang],'https://www.myipo.gov.my/copyright-act/',last.origin?'https://www.myipo.gov.my/wp-content/uploads/2025/02/P.U.A-314-90-COPYRIGHT-APPLICATION-TO-OTHER-COUNTRIES-REGULATIONS-1990.pdf':'',last.foreignRule?.source].filter(Boolean).join('\n\n');
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('notice').textContent=T('Copied.','Disalin.')}catch{const a=document.createElement('textarea');a.value=report();document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(ok){a.remove();$('notice').textContent=T('Copied.','Disalin.')}else{$('notice').textContent=T('Select and copy the text below.','Pilih dan salin teks di bawah.');a.remove();$('notice').append(a)}}};$('export').onclick=()=>{const u=URL.createObjectURL(new Blob([report()],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='CopyrightMY-assessment.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};$('print').onclick=()=>window.print();$('asof').value=today();populateKinds();renderForeign();render();
+const report=()=>{
+ if(!last)return '';
+ const facts=[];for(const dt of $('facts').querySelectorAll('dt')){const value=dt.nextElementSibling;if(value)facts.push([dt.textContent,value.textContent]);}
+ // The displayed report is the source of truth for copied/exported text.
+ const sources=Array.from($('report-card').querySelectorAll('.report-sources a')).filter(a=>!a.closest('[hidden]')).map(a=>a.href);
+ sources.push(last.foreignRule?.source);
+ return CopyrightReport.formatReport({
+  title:'CopyrightMY — Dr. Mohd Syaufiq Abdul Latif',subtitle:dictionary.reportTitle[lang],
+  status:$('status').textContent,checkedOn:$('report-asof').textContent,expiry:$('expiry-label').textContent+': '+$('expiry-date').textContent,
+  facts,detailsHeading:dictionary.reportDetails[lang],explanation:$('reason').textContent,explanationHeading:dictionary.method[lang],
+  notes:last.warnings.map(w=>w[lang]),notesHeading:dictionary.reportWarning[lang],
+  disclaimers:[dictionary.reportDisclaimer[lang],dictionary.disclaimer[lang]],
+  sourceHeading:dictionary.reportSources[lang],sources,version:dictionary.version[lang]
+ });
+};
+$('copy').onclick=async()=>{
+ const text=report();if(!text)return;const result=last,copyLang=lang;
+ const stillCurrent=()=>last===result&&lang===copyLang;
+ try{await navigator.clipboard.writeText(text);if(stillCurrent())$('notice').textContent=T('Copied.','Disalin.');}
+ catch{
+  if(!stillCurrent())return;
+  const a=document.createElement('textarea');a.value=text;a.readOnly=true;a.setAttribute('aria-label',T('Report to copy','Laporan untuk disalin'));
+  document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}
+  if(ok){a.remove();$('notice').textContent=T('Copied.','Disalin.');}
+  else{$('notice').textContent=T('Select and copy the text below.','Pilih dan salin teks di bawah.');a.remove();$('notice').append(a);a.focus();a.select();}
+ }
+};
+$('export').onclick=()=>{const text=report();if(!text)return;const u=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='CopyrightMY-assessment.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};$('print').onclick=()=>window.print();$('asof').value=today();populateKinds();renderForeign();render();
 })();
 
 
