@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const P=require('../display-preferences.js');
+let raw=null;
+const storage={getItem:k=>{assert.equal(k,P.key);return raw},setItem:(k,v)=>{assert.equal(k,P.key);raw=v}};
+assert.deepEqual(P.read(storage),{language:'en',theme:'light'});
+assert.equal(P.write(storage,{language:'ms',theme:'dark',death:'2000-01-01',result:'secret'}),true);
+assert.deepEqual(JSON.parse(raw),{language:'ms',theme:'dark'});
+assert.deepEqual(P.read(storage),{language:'ms',theme:'dark'});
+raw='{"language":"other","theme":"other","death":"2000"}';
+assert.deepEqual(P.read(storage),{language:'en',theme:'light'});
+raw='not JSON';assert.deepEqual(P.read(storage),{language:'en',theme:'light'});
+const blocked={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}};
+assert.deepEqual(P.read(blocked),{language:'en',theme:'light'});
+assert.equal(P.write(blocked,{language:'ms',theme:'dark'}),false);
+assert.equal(P.write(null,{}),false);
+assert.deepEqual(P.read(null),{language:'en',theme:'light'});
+console.log('PASS display preferences: defaults, persistence, validation, no stored calculation facts, blocked storage fallback');

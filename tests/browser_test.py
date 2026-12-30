@@ -1,12 +1,17 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+from threading import Thread
 ROOT=Path(__file__).resolve().parents[1]
-with sync_playwright() as p:
+with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT))) as server, sync_playwright() as p:
+ Thread(target=server.serve_forever,daemon=True).start()
+ url=f'http://127.0.0.1:{server.server_port}/index.html'
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-  page.set_content((ROOT/'index.html').read_text().replace('<script src="countries.js?v=5.0"></script><script src="engine.js?v=5.0"></script><script src="app.js?v=5.0"></script>', '<script>'+(ROOT/'countries.js').read_text()+'</script><script>'+(ROOT/'engine.js').read_text()+'</script><script>'+(ROOT/'app.js').read_text()+'</script>'));page.locator('#asof').fill('2026-12-10')
+  page.goto(url);page.locator('#asof').fill('2026-12-10')
   assert page.locator('#scope-work').is_checked()
   assert page.locator('#kind option').count()==7
   assert not page.locator('#kind option[value=gov]').count()
@@ -117,6 +122,7 @@ with sync_playwright() as p:
   assert page.locator('#report-card').is_visible()
   assert not page.locator('.formpanel').is_visible()
   assert not page.locator('#print').is_visible()
+  assert not page.locator('#edit-calculation').is_visible()
   assert page.locator('.report-disclaimer').is_visible()
   page.emulate_media(media='screen')
   page.click('#foreign-example')
@@ -184,6 +190,26 @@ with sync_playwright() as p:
   page.click('#malaysian-example');page.fill('#death','1900-01-01');page.locator('button[type=submit]').click();assert page.locator('#status-panel').get_attribute('data-tone')=='expired'
   page.select_option('#alive','unknown');page.locator('button[type=submit]').click();assert page.locator('#status-panel').get_attribute('data-tone')=='neutral'
   page.check('#scope-right');page.click('button[type=reset]');page.wait_for_timeout(100);assert page.locator('#scope-work').is_checked();assert page.locator('#kind option').count()==7;assert page.locator('#result').is_hidden();page.check('#scope-right');page.click('#example');assert page.locator('#scope-work').is_checked();assert page.locator('#result').is_visible();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');assert not errors,errors
+  assert page.locator('#edit-calculation').is_visible()
+  expiry=page.locator('#expiry-date').inner_text()
+  kind=page.locator('#kind').input_value()
+  page.click('#edit-calculation')
+  assert page.evaluate("document.activeElement.id")=='form-heading'
+  assert page.locator('#kind').input_value()==kind
+  assert page.locator('#expiry-date').inner_text()==expiry
+  page.click('#lang')
+  assert page.locator('#edit-calculation').inner_text()=='Ubah butiran pengiraan'
+  page.click('#theme')
+  page.reload()
+  assert page.locator('html').get_attribute('lang')=='ms'
+  assert page.locator('html').get_attribute('data-theme')=='dark'
+  assert page.locator('#theme').get_attribute('aria-pressed')=='true'
+  assert page.locator('#result').is_hidden()
+  assert page.locator('#kind').input_value()=='literary'
+  assert page.locator('#death').input_value()==''
+  assert page.evaluate("JSON.parse(localStorage.getItem('copyrightmy.display.v1'))")=={'language':'ms','theme':'dark'}
+  assert not errors,errors
+  print(f'PASS display preferences and edit navigation {width}x{height}')
   print(f'PASS Chromium {width}x{height}: two modes, 11 choices, photograph subtype and posthumous publication, author count (1, 2, 3, 12, unknown), last-author shortcut, origin radio cards and examples, searchable country combobox with initial-letter and keyboard selection, shorter-term comparison, next-year expiry, status date label, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors')
   page.close()
  b.close()
