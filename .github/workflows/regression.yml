@@ -17,3 +17,4 @@ jobs:
       - run: node tests/display-preferences.test.js
       - run: node --check app.js && node --check public-workspace.js
       - run: node tests/public-workspace.test.js
+      - run: node tests/timeline.test.js && node --check sw.js && node --check timeline.js
