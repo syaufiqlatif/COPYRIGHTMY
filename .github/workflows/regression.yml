@@ -1,0 +1,19 @@
+name: CopyrightMY regression
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/engine.test.js
+      - run: node tests/display-preferences.test.js
+      - run: node --check app.js && node --check public-workspace.js
+      - run: node tests/public-workspace.test.js
