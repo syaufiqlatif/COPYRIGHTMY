@@ -20,3 +20,7 @@ jobs:
       - run: node tests/timeline.test.js && node --check sw.js && node --check timeline.js
 
       - run: node tests/knowledge.test.js && node --check knowledge.js
+
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser_test.py
