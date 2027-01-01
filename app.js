@@ -271,6 +271,7 @@ function show(r){
  }else if(r.formula)add(T('Calculation','Pengiraan'),r.formula[lang]);
  $('reason').textContent=r.reason[lang]+(r.comparisonReason?' '+r.comparisonReason[lang]:'');
  $('warning').hidden=!r.warnings.length;$('warning-notes').replaceChildren();for(const w of r.warnings){const p=document.createElement('p');p.textContent=w[lang];$('warning-notes').append(p);}
+ window.CopyrightTimeline?.render(r,lang);
  $('notice').textContent='';
 }
 function submit(e){e?.preventDefault();clear();try{show(E.calculate($('kind').value,values(),$('asof').value));requestAnimationFrame(()=>{const box=$('report-card').getBoundingClientRect();if(box.top<0||box.top>window.innerHeight-140)$('output').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}catch(e){try{$('error').textContent=JSON.parse(e.message)[lang]}catch{$('error').textContent=T('Check your entries.','Semak maklumat anda.')}}}
