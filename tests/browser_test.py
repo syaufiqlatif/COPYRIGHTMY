@@ -222,6 +222,20 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   assert not errors,errors
   page.close()
+ page=b.new_page(viewport={'width':390,'height':844})
+ page.goto(url)
+ page.evaluate('navigator.serviceWorker.ready')
+ page.wait_for_function('navigator.serviceWorker.controller !== null')
+ page.context.set_offline(True)
+ page.reload(wait_until='load')
+ page.click('#malaysian-example')
+ assert '2050' in page.locator('#expiry').inner_text()
+ assert page.locator('#copyright-timeline').is_visible()
+ page.locator('#knowledge-query').fill('foreign')
+ assert page.locator('#knowledge-results details').count()==1
+ page.context.set_offline(False)
+ page.close()
+ print('PASS offline reload, calculation, timeline and knowledge search')
  b.close()
 
 
