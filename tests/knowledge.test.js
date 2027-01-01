@@ -1,0 +1,1 @@
+const assert=require('node:assert/strict');const {search}=require('../knowledge');assert.equal(search('').length,4);assert.equal(search('pengarang').length,1);assert.equal(search('foreign country').length,1);assert.equal(search('domain awam').length,1);assert.equal(search('zzzz').length,0);console.log('Knowledge search passed');
