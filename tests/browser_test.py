@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT))) as server, sync_playwright() as p:
  Thread(target=server.serve_forever,daemon=True).start()
  url=f'http://127.0.0.1:{server.server_port}/index.html'
- b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=p.chromium.launch(args=['--no-sandbox'])
  for width,height in [(390,844),(768,1024),(1440,900)]:
   page=b.new_page(viewport={'width':width,'height':height},accept_downloads=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
@@ -211,6 +211,16 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
   assert not errors,errors
   print(f'PASS display preferences and edit navigation {width}x{height}')
   print(f'PASS Chromium {width}x{height}: two modes, 11 choices, photograph subtype and posthumous publication, author count (1, 2, 3, 12, unknown), last-author shortcut, origin radio cards and examples, searchable country combobox with initial-letter and keyboard selection, shorter-term comparison, next-year expiry, status date label, language, theme, export, print handler, copy feedback, reset, example, no horizontal overflow, no page errors')
+  page.click('#lang')
+  page.click('#malaysian-example')
+  assert page.locator('#copyright-timeline').is_visible()
+  assert '2050-12-31' in page.locator('#copyright-timeline').inner_text()
+  page.locator('#knowledge-query').fill('foreign')
+  assert page.locator('#knowledge-results details').count()==1
+  page.locator('#knowledge-query').fill('zzzzzz')
+  assert 'No matches' in page.locator('#knowledge-results').inner_text()
+  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+  assert not errors,errors
   page.close()
  b.close()
 
